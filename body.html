@@ -10,7 +10,7 @@
         <!-- Floating badge top-right -->
         <div style="position:absolute;top:16px;right:16px;background:linear-gradient(135deg,#ea580c,#c2410c);color:white;font-size:0.75rem;font-weight:700;padding:5px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(234,88,12,0.4);z-index:1;" data-i18n="login.badge-features">90+ FITUR &#x26A1;</div>
         <!-- Floating version badge top-left (auto-sync dari UPDATE_VERSION via JS) -->
-        <div id="login-version-badge" style="position:absolute;top:16px;left:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:white;font-size:0.75rem;font-weight:700;padding:5px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(22,163,74,0.4);z-index:1;">V94</div>
+        <div id="login-version-badge" style="position:absolute;top:16px;left:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:white;font-size:0.75rem;font-weight:700;padding:5px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(22,163,74,0.4);z-index:1;">V95</div>
         <div class="login-box">
             <!-- AG Logo badge -->
             <div style="background:linear-gradient(135deg,#16a34a,#15803d);width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:1.35rem;font-weight:900;color:white;box-shadow:0 6px 18px rgba(22,163,74,0.4);">AG</div>
@@ -55,7 +55,7 @@
         <button type="button" id="mobile-drawer-toggle" aria-label="Buka menu" aria-expanded="false">
             <i class="fas fa-bars"></i>
         </button>
-        <h1><i class="fas fa-magic"></i> Affiliate Go Foto Studio <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-2 py-1 rounded-full">V94</span></h1>
+        <h1><i class="fas fa-magic"></i> Affiliate Go Foto Studio <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-2 py-1 rounded-full">V95</span></h1>
     </div>
     <div id="a2hs-banner" class="a2hs-banner" role="region" aria-label="Pasang di layar utama">
         <i class="fas fa-mobile-screen-button a2hs-icon"></i>
@@ -76,7 +76,7 @@
                 </h1>
                 <p class="text-xs text-gray-500 mt-1">by Arul CG</p>
                 <div class="mt-2">
-                    <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-3 py-1 rounded-full font-semibold shadow-lg">V94</span>
+                    <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-3 py-1 rounded-full font-semibold shadow-lg">V95</span>
                 </div>
                 <div class="lang-dropdown mt-2" id="lang-dropdown-desktop">
                     <button type="button" class="lang-dd-btn" aria-haspopup="listbox" aria-expanded="false">
@@ -9690,7 +9690,7 @@
                                 <div class="flex flex-col items-center justify-center py-12">
                                     <div class="animate-spin rounded-full h-16 w-16 border-b-4 mb-4" style="border-color: #3b82f6;"></div>
                                     <p class="text-lg font-semibold text-gray-700" id="abtest-loading-text">Analyzing variants...</p>
-                                    <p class="text-sm text-gray-500 mt-2">AI sedang mengevaluasi setiap variant...</p>
+                                    <p class="text-sm text-gray-500 mt-2" data-i18n="abt.loading-sub">AI sedang mengevaluasi setiap variant...</p>
 
                                     <!-- Progress Bar -->
                                     <div class="w-full max-w-md mt-6">
@@ -9707,10 +9707,10 @@
                                 <div class="flex justify-between items-center mb-6">
                                     <h3 class="text-xl font-bold text-gray-800">
                                         <i class="fas fa-trophy mr-2" style="color: #3b82f6;"></i>
-                                        Prediction Results
+                                        <span data-i18n="abt.res-title">Hasil Prediksi</span>
                                     </h3>
-                                    <button type="button" id="abtest-reset-btn" class="px-4 py-2 rounded-lg font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 text-sm transition-all">
-                                        <i class="fas fa-redo mr-1"></i> New Test
+                                    <button type="button" id="abtest-reset-btn" class="px-4 py-2 rounded-lg font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 text-sm transition-all" style="min-height: 44px;">
+                                        <i class="fas fa-redo mr-1"></i> <span data-i18n="abt.new-test">Tes Baru</span>
                                     </button>
                                 </div>
 
@@ -9721,17 +9721,17 @@
                                         <div class="flex items-center gap-3 mb-3">
                                             <i class="fas fa-trophy text-3xl text-green-600"></i>
                                             <div>
-                                                <p class="text-sm font-semibold text-green-700">PREDICTED WINNER</p>
+                                                <p class="text-sm font-semibold text-green-700" data-i18n="abt.pred-winner">PREDIKSI PEMENANG</p>
                                                 <h4 class="text-2xl font-bold text-green-900" id="abtest-winner-name">Variant A</h4>
                                             </div>
                                         </div>
                                         <div class="grid grid-cols-2 gap-4 mt-4">
                                             <div>
-                                                <p class="text-xs text-gray-600">Overall Score</p>
+                                                <p class="text-xs text-gray-600" data-i18n="abt.overall">Skor Keseluruhan</p>
                                                 <p class="text-2xl font-bold text-green-700" id="abtest-winner-score">95/100</p>
                                             </div>
                                             <div>
-                                                <p class="text-xs text-gray-600">Win Confidence</p>
+                                                <p class="text-xs text-gray-600" data-i18n="abt.confidence">Keyakinan Menang</p>
                                                 <p class="text-2xl font-bold text-green-700" id="abtest-winner-confidence">87%</p>
                                             </div>
                                         </div>
@@ -9747,7 +9747,7 @@
                                 <div class="mt-6 space-y-4">
                                     <h4 class="text-lg font-bold text-gray-800">
                                         <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>
-                                        Key Insights & Recommendations
+                                        <span data-i18n="abt.insights">Insight & Rekomendasi Utama</span>
                                     </h4>
                                     <div id="abtest-insights-container" class="space-y-3">
                                         <!-- Insights will be inserted here -->
@@ -20334,7 +20334,7 @@
     <button id="update-info-btn" class="text-white rounded-full w-16 h-16 flex items-center justify-center shadow-xl relative" style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);">
         <div class="flex flex-col items-center leading-none pointer-events-none">
             <i class="fas fa-bolt text-sm"></i>
-            <span class="text-xs font-bold mt-0.5">V94</span>
+            <span class="text-xs font-bold mt-0.5">V95</span>
         </div>
         <span class="update-notif-dot"></span>
     </button>

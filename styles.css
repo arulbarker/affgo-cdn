@@ -6978,6 +6978,10 @@
             box-shadow: 0 10px 30px rgba(16, 185, 129, 0.2);
         }
 
+        html.dark .variant-card.winner {
+            background: linear-gradient(135deg, #064e3b 0%, #0f3d33 100%);
+        }
+
         .variant-card .winner-badge {
             position: absolute;
             top: -12px;

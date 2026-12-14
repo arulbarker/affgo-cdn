@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '94';
+        const UPDATE_VERSION = '95';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '95',
+                dateId: 'Desember 2026',
+                dateEn: 'December 2026',
+                badgeKey: 'modal.fix-v95-badge',
+                badgeText: 'Update v95',
+                gradient: 'linear-gradient(135deg,#2563eb,#1d4ed8)',
+                borderColor: '#2563eb',
+                icon: 'fa-chart-line',
+                iconColor: '#2563eb',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v95-title-abt',
+                        titleText: 'A/B Testing Kini Menjawab dalam Bahasamu',
+                        bodyKey: 'modal.fix-v95-body-abt',
+                        bodyText: 'Analisis AI A/B Testing (kelebihan, kekurangan, insight, dan tips) kini ditulis dalam bahasa aplikasi yang kamu pilih, bukan selalu bahasa Inggris. Label hasil, tips platform, dan pesan gagal juga ikut bahasa, dan kartu pemenang kini terbaca jelas di mode gelap.'
+                    }
+                ]
+            },
             {
                 version: '94',
                 dateId: 'Desember 2026',
@@ -40400,7 +40419,7 @@ Repeat this format for all ${totalPosts} posts. Make each post unique and valuab
 
             const uploadedVariants = Object.keys(variantImages).filter(k => variantImages[k]);
             if (uploadedVariants.length < 2) {
-                alert('Upload minimal 2 variants untuk A/B testing!');
+                alert(window.tr3('Upload minimal 2 variant untuk A/B testing!', 'Upload at least 2 variants for A/B testing!', 'Muat naik sekurang-kurangnya 2 variant untuk A/B testing!'));
                 return;
             }
 
@@ -40420,14 +40439,14 @@ Repeat this format for all ${totalPosts} posts. Make each post unique and valuab
                     const variantKey = uploadedVariants[i];
                     const variantLabel = variantKey.toUpperCase();
 
-                    if (loadingText) loadingText.textContent = `Analyzing Variant ${variantLabel}...`;
+                    if (loadingText) loadingText.textContent = window.tr3(`Menganalisis Variant ${variantLabel}...`, `Analyzing Variant ${variantLabel}...`, `Menganalisis Variant ${variantLabel}...`);
 
                     const analysis = await analyzeVariant(variantKey, variantLabel);
                     variantAnalysis.push(analysis);
 
                     progress = Math.round(((i + 1) / totalSteps) * 100);
                     if (progressBar) progressBar.style.width = `${progress}%`;
-                    if (progressText) progressText.textContent = `${progress}% complete`;
+                    if (progressText) progressText.textContent = window.tr3(`${progress}% selesai`, `${progress}% complete`, `${progress}% siap`);
                 }
 
                 // Display results
@@ -40435,15 +40454,27 @@ Repeat this format for all ${totalPosts} posts. Make each post unique and valuab
 
             } catch (error) {
                 console.error('Analysis error:', error);
-                alert('Terjadi kesalahan saat menganalisis variants. Silakan coba lagi.');
+                alert(window.__genFailText ? window.__genFailText() : window.tr3('Gagal menganalisis. Silakan coba lagi.', 'Analysis failed. Please try again.', 'Gagal menganalisis. Sila cuba lagi.'));
 
                 if (loading) loading.classList.add('hidden');
                 if (placeholder) placeholder.classList.remove('hidden');
             } finally {
                 if (analyzeBtn) analyzeBtn.disabled = false;
                 if (progressBar) progressBar.style.width = '0%';
-                if (progressText) progressText.textContent = '0% complete';
+                if (progressText) progressText.textContent = window.tr3('0% selesai', '0% complete', '0% siap');
             }
+        }
+
+        function abtestLangInstruction() {
+            return window.tr3(
+                'Write every strength, weakness, key insight and improvement tip in Bahasa Indonesia. Keep the section headings (SCORE, STRENGTHS, WEAKNESSES, METRICS PREDICTION, KEY INSIGHT, IMPROVEMENT TIPS) and metric labels exactly in English.',
+                'Write every strength, weakness, key insight and improvement tip in English. Keep the section headings and metric labels exactly as shown.',
+                'Write every strength, weakness, key insight and improvement tip in Bahasa Melayu (Malaysian Malay). Keep the section headings (SCORE, STRENGTHS, WEAKNESSES, METRICS PREDICTION, KEY INSIGHT, IMPROVEMENT TIPS) and metric labels exactly in English.'
+            );
+        }
+
+        function abtestEsc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
         // Analyze Single Variant
@@ -40480,11 +40511,13 @@ METRICS PREDICTION:
 - Reach Potential: [Low/Medium/High/Very High]
 - Viral Probability: [percentage]%
 
-KEY INSIGHT: [One sentence insight tentang mengapa variant ini akan perform well atau tidak]
+KEY INSIGHT: [One sentence on why this variant will or will not perform well]
 
 IMPROVEMENT TIPS:
 - [Tip 1]
-- [Tip 2]`;
+- [Tip 2]
+
+LANGUAGE: ${abtestLangInstruction()}`;
 
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
 
@@ -40511,6 +40544,7 @@ IMPROVEMENT TIPS:
 
             const result = await response.json();
             const analysisText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (!analysisText.trim()) throw new Error('empty-analysis');
 
             // Parse analysis
             const scoreMatch = analysisText.match(/SCORE:\s*(\d+)/i);
@@ -40583,7 +40617,7 @@ IMPROVEMENT TIPS:
                     card.innerHTML = `
                         <div class="flex justify-between items-center mb-3">
                             <h5 class="font-bold text-lg">Variant ${analysis.label}</h5>
-                            ${isWinner ? '<span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-full">WINNER</span>' : ''}
+                            ${isWinner ? `<span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-full">${window.tr3('PEMENANG', 'WINNER', 'PEMENANG')}</span>` : ''}
                         </div>
 
                         <div class="mb-3 rounded-lg overflow-hidden">
@@ -40601,7 +40635,7 @@ IMPROVEMENT TIPS:
 
                         <div class="space-y-3 text-sm">
                             <div>
-                                <h6 class="font-bold text-gray-700 mb-1">📊 Predicted Metrics:</h6>
+                                <h6 class="font-bold text-gray-700 mb-1">📊 ${window.tr3('Prediksi Metrik:', 'Predicted Metrics:', 'Ramalan Metrik:')}</h6>
                                 <div class="grid grid-cols-2 gap-2 text-xs">
                                     <div class="bg-gray-50 p-2 rounded">
                                         <div class="text-gray-600">Engagement</div>
@@ -40613,7 +40647,7 @@ IMPROVEMENT TIPS:
                                     </div>
                                     <div class="bg-gray-50 p-2 rounded">
                                         <div class="text-gray-600">Reach</div>
-                                        <div class="font-bold text-green-600">${analysis.metrics.reach}</div>
+                                        <div class="font-bold text-green-600">${abtestEsc(abtestReachLabel(analysis.metrics.reach))}</div>
                                     </div>
                                     <div class="bg-gray-50 p-2 rounded">
                                         <div class="text-gray-600">Viral</div>
@@ -40623,16 +40657,16 @@ IMPROVEMENT TIPS:
                             </div>
 
                             <div>
-                                <h6 class="font-bold text-green-700 mb-1">✅ Strengths:</h6>
-                                <ul class="text-xs text-gray-600 space-y-1">
-                                    ${analysis.strengths.slice(0, 3).map(s => `<li>• ${s}</li>`).join('')}
+                                <h6 class="font-bold text-green-700 mb-1">✅ ${window.tr3('Kelebihan:', 'Strengths:', 'Kelebihan:')}</h6>
+                                <ul class="text-xs text-gray-600 space-y-1" data-no-i18n>
+                                    ${analysis.strengths.slice(0, 3).map(s => `<li>• ${abtestEsc(s)}</li>`).join('')}
                                 </ul>
                             </div>
 
                             <div>
-                                <h6 class="font-bold text-red-700 mb-1">⚠️ Weaknesses:</h6>
-                                <ul class="text-xs text-gray-600 space-y-1">
-                                    ${analysis.weaknesses.slice(0, 2).map(w => `<li>• ${w}</li>`).join('')}
+                                <h6 class="font-bold text-red-700 mb-1">⚠️ ${window.tr3('Kekurangan:', 'Weaknesses:', 'Kelemahan:')}</h6>
+                                <ul class="text-xs text-gray-600 space-y-1" data-no-i18n>
+                                    ${analysis.weaknesses.slice(0, 2).map(w => `<li>• ${abtestEsc(w)}</li>`).join('')}
                                 </ul>
                             </div>
                         </div>
@@ -40650,8 +40684,8 @@ IMPROVEMENT TIPS:
                 const winnerInsight = document.createElement('div');
                 winnerInsight.className = 'p-4 rounded-lg bg-green-50 border-2 border-green-200';
                 winnerInsight.innerHTML = `
-                    <h5 class="font-bold text-green-800 mb-2">🏆 Why Variant ${winner.label} Wins:</h5>
-                    <p class="text-sm text-gray-700">${winner.insight}</p>
+                    <h5 class="font-bold text-green-800 mb-2">🏆 ${window.tr3(`Kenapa Variant ${winner.label} Menang:`, `Why Variant ${winner.label} Wins:`, `Mengapa Variant ${winner.label} Menang:`)}</h5>
+                    <p class="text-sm text-gray-700" data-no-i18n>${abtestEsc(winner.insight)}</p>
                 `;
                 insightsContainer.appendChild(winnerInsight);
 
@@ -40660,9 +40694,9 @@ IMPROVEMENT TIPS:
                     const tipsCard = document.createElement('div');
                     tipsCard.className = 'p-4 rounded-lg bg-blue-50 border-2 border-blue-200';
                     tipsCard.innerHTML = `
-                        <h5 class="font-bold text-blue-800 mb-2">💡 How to Make Variant ${winner.label} Even Better:</h5>
-                        <ul class="text-sm text-gray-700 space-y-1">
-                            ${winner.tips.map(tip => `<li>• ${tip}</li>`).join('')}
+                        <h5 class="font-bold text-blue-800 mb-2">💡 ${window.tr3(`Cara Membuat Variant ${winner.label} Lebih Bagus:`, `How to Make Variant ${winner.label} Even Better:`, `Cara Menjadikan Variant ${winner.label} Lebih Baik:`)}</h5>
+                        <ul class="text-sm text-gray-700 space-y-1" data-no-i18n>
+                            ${winner.tips.map(tip => `<li>• ${abtestEsc(tip)}</li>`).join('')}
                         </ul>
                     `;
                     insightsContainer.appendChild(tipsCard);
@@ -40674,8 +40708,8 @@ IMPROVEMENT TIPS:
                     const platformCard = document.createElement('div');
                     platformCard.className = 'p-4 rounded-lg bg-purple-50 border-2 border-purple-200';
                     platformCard.innerHTML = `
-                        <h5 class="font-bold text-purple-800 mb-2">🎯 ${selectedPlatform} Pro Tip:</h5>
-                        <p class="text-sm text-gray-700">${platformTip}</p>
+                        <h5 class="font-bold text-purple-800 mb-2">🎯 ${window.tr3(`Tips Pro ${selectedPlatform}:`, `${selectedPlatform} Pro Tip:`, `Tip Pro ${selectedPlatform}:`)}</h5>
+                        <p class="text-sm text-gray-700" data-no-i18n>${abtestEsc(platformTip)}</p>
                     `;
                     insightsContainer.appendChild(platformCard);
                 }
@@ -40690,23 +40724,36 @@ IMPROVEMENT TIPS:
         function getPlatformTip(platform, goal) {
             const tips = {
                 'Instagram': {
-                    'Engagement': 'Gunakan carousel format untuk engagement 2-3x lebih tinggi. Tambahkan pertanyaan di caption untuk boost comments.',
-                    'Reach': 'Post pada jam 6-9 pagi atau 5-8 malam. Gunakan 20-30 hashtags dengan mix populer dan niche.',
-                    'Conversion': 'Tambahkan link in bio CTA yang jelas. Gunakan story highlights untuk showcase produk.'
+                    'Engagement': ['Gunakan format carousel untuk engagement 2-3x lebih tinggi. Tambahkan pertanyaan di caption agar komentar bertambah.', 'Use the carousel format for 2-3x higher engagement. Add a question in the caption to boost comments.', 'Gunakan format carousel untuk engagement 2-3x lebih tinggi. Tambah soalan dalam kapsyen supaya komen bertambah.'],
+                    'Reach': ['Posting jam 6-9 pagi atau 5-8 malam. Pakai 20-30 hashtag, campuran populer dan niche.', 'Post at 6-9 AM or 5-8 PM. Use 20-30 hashtags mixing popular and niche ones.', 'Siarkan pada jam 6-9 pagi atau 5-8 malam. Guna 20-30 hashtag, campuran popular dan niche.'],
+                    'Conversion': ['Tambahkan CTA link in bio yang jelas. Pakai story highlights untuk memamerkan produk.', 'Add a clear link-in-bio CTA. Use story highlights to showcase the product.', 'Tambah CTA link in bio yang jelas. Guna story highlights untuk mempamerkan produk.']
                 },
                 'TikTok': {
-                    'Engagement': 'Hook 3 detik pertama crucial! Gunakan trending sounds dan effects untuk FYP.',
-                    'Reach': 'Post 3-5x per hari untuk maximize reach. Durasi ideal 7-15 detik untuk completion rate tinggi.',
-                    'Conversion': 'Gunakan TikTok Shop integration. Showcase before/after atau unboxing untuk conversions.'
+                    'Engagement': ['Hook 3 detik pertama sangat penting! Pakai sound dan efek yang sedang tren agar masuk FYP.', 'The first 3-second hook is crucial! Use trending sounds and effects to reach the FYP.', 'Hook 3 saat pertama sangat penting! Guna bunyi dan kesan yang sedang trending supaya masuk FYP.'],
+                    'Reach': ['Posting 3-5x sehari untuk jangkauan maksimal. Durasi ideal 7-15 detik agar banyak yang menonton sampai habis.', 'Post 3-5 times a day to maximize reach. An ideal length of 7-15 seconds keeps completion rates high.', 'Siarkan 3-5 kali sehari untuk capaian maksimum. Tempoh ideal 7-15 saat supaya ramai menonton hingga habis.'],
+                    'Conversion': ['Manfaatkan TikTok Shop. Tampilkan before/after atau unboxing untuk mendorong pembelian.', 'Use TikTok Shop. Show before/after or unboxing content to drive conversions.', 'Manfaatkan TikTok Shop. Tunjukkan before/after atau unboxing untuk mendorong pembelian.']
                 },
                 'YouTube': {
-                    'Engagement': 'CTR thumbnail harus >10%. Pertanyaan di akhir video boost comments 40%.',
-                    'Reach': 'SEO title dengan keywords! Upload saat subscriber online (check analytics).',
-                    'Retention': 'Hook 15 detik pertama. Pattern interrupt setiap 2-3 menit untuk retention.'
+                    'Engagement': ['CTR thumbnail sebaiknya di atas 10%. Pertanyaan di akhir video bisa menaikkan komentar 40%.', 'Aim for a thumbnail CTR above 10%. A question at the end of the video can lift comments by 40%.', 'CTR thumbnail sebaiknya melebihi 10%. Soalan di akhir video boleh menaikkan komen sebanyak 40%.'],
+                    'Reach': ['Judul SEO dengan kata kunci! Upload saat subscriber sedang online (cek Analytics).', 'SEO titles with keywords! Upload when your subscribers are online (check Analytics).', 'Tajuk SEO dengan kata kunci! Muat naik ketika pelanggan sedang dalam talian (semak Analytics).'],
+                    'Retention': ['Hook di 15 detik pertama. Beri pattern interrupt setiap 2-3 menit agar penonton bertahan.', 'Hook viewers in the first 15 seconds. Add a pattern interrupt every 2-3 minutes for retention.', 'Hook dalam 15 saat pertama. Beri pattern interrupt setiap 2-3 minit supaya penonton kekal.']
                 }
             };
 
-            return tips[platform]?.[goal] || tips[platform]?.['Engagement'] || '';
+            const t = tips[platform]?.[goal] || tips[platform]?.['Engagement'];
+            return t ? window.tr3(t[0], t[1], t[2]) : '';
+        }
+
+        function abtestReachLabel(v) {
+            const key = String(v || '').trim().toLowerCase();
+            const map = {
+                'low': ['Rendah', 'Low', 'Rendah'],
+                'medium': ['Sedang', 'Medium', 'Sederhana'],
+                'high': ['Tinggi', 'High', 'Tinggi'],
+                'very high': ['Sangat Tinggi', 'Very High', 'Sangat Tinggi']
+            };
+            const m = map[key];
+            return m ? window.tr3(m[0], m[1], m[2]) : v;
         }
 
         // Reset Handler
