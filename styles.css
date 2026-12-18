@@ -4192,6 +4192,12 @@
         #content-natal-tahunbaru .result-card-actions button * { pointer-events: none; }
         #content-natal-tahunbaru .btn-preview { background: #3b82f6; }
         #content-natal-tahunbaru .btn-regenerate { background: #22c55e; }
+        #content-natal-tahunbaru .btn-edit { background: #a855f7; }
+        #content-natal-tahunbaru .xmas-theme-label {
+            position: absolute; top: 0.5rem; right: 0.5rem; max-width: 70%; background: rgba(127, 29, 29, 0.85); color: #ffffff;
+            font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.625rem; border-radius: 9999px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
         #content-natal-tahunbaru .btn-download { background: #0891b2; }
         #content-natal-tahunbaru .image-counter {
             position: absolute; top: 0.5rem; left: 0.5rem; background: rgba(0,0,0,0.6); color: #ffffff;

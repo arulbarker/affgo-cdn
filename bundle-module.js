@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '96';
+        const UPDATE_VERSION = '97';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '97',
+                dateId: 'Desember 2026',
+                dateEn: 'December 2026',
+                badgeKey: 'modal.fix-v97-badge',
+                badgeText: 'Update v97',
+                gradient: 'linear-gradient(135deg,#b91c1c,#15803d)',
+                borderColor: '#b91c1c',
+                icon: 'fa-wand-magic-sparkles',
+                iconColor: '#a855f7',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v97-title-xmas',
+                        titleText: 'Foto Natal: Tema Beda Tiap Foto + Tombol Edit',
+                        bodyKey: 'modal.fix-v97-body-xmas',
+                        bodyText: 'Pilihan baru Campur Semua Gaya: satu kali buat, tiap foto dapat tema Natal berbeda lengkap dengan labelnya. Setiap hasil kini punya tombol Edit untuk mengubah foto itu saja (misalnya ganti latar atau warna baju) dengan wajah tetap sama. Foto keluarga juga tersusun lebih rapi: orang tua di belakang, anak di depan, ukuran badan sesuai umur.'
+                    }
+                ]
+            },
             {
                 version: '96',
                 dateId: 'Desember 2026',
@@ -22646,14 +22665,15 @@ Style: ultra-realistic, 8K, cinematic lighting, sharp focus. ${WC_NEGATIVE_PROMP
 
         const MAX_FACES = 6;
         let xmasMode = 'family';
-        const xmasStyleByMode = { family: 'classic', card: 'classic', kids: 'santa', newyear: 'fireworks', couple: 'snow', indo: 'church' };
+        const xmasStyleByMode = { family: 'mix', card: 'mix', kids: 'mix', newyear: 'mix', couple: 'mix', indo: 'mix' };
+        let xmasCardMeta = [];
+        let xmasEditIndex = -1;
         let xmasRatio = '1:1';
         let xmasCount = 4;
         let xmasRefMode = 'all';
         let xmasFaces = [];
         let xmasRef = null;
         let xmasResults = [];
-        let xmasBasePrompt = '';
         let xmasBusy = false;
 
         const XMAS_IDENTITY = `IDENTITY (most important):
@@ -22663,6 +22683,11 @@ Style: ultra-realistic, 8K, cinematic lighting, sharp focus. ${WC_NEGATIVE_PROMP
 - Photorealistic, sharp focus on every face, no watermark, no logo, no signature.`;
 
         const XMAS_NO_TEXT = `- Do NOT add any text, letters or captions to the image.`;
+
+        const XMAS_FAMILY_LAYOUT = `GROUP ARRANGEMENT:
+- Arrange everyone like a real professional family portrait: parents / adults standing or sitting at the back or center, children in front or on laps, everyone close together.
+- Keep each person's real body size for their age: children stay child-sized and shorter than adults; babies stay babies. Never make a child as tall as an adult.
+- Every face must be fully visible and unobstructed; nobody cut off at the frame edge.`;
 
         const XMAS_ANGLES = [
             'Camera: medium shot at eye level, everyone clearly visible.',
@@ -22752,7 +22777,8 @@ Style: ultra-realistic, 8K, cinematic lighting, sharp focus. ${WC_NEGATIVE_PROMP
             } else {
                 body = `Ultra-realistic Christmas photo of ${scene}`;
             }
-            return `${inputs}\n\n${body}\n${refLine ? '\n' + refLine + '\n' : ''}${customText ? '\nAdditional user direction: ' + customText + '\n' : ''}\nStyle: high-end professional holiday photography, 8K detail, flattering lighting.\n\n${XMAS_IDENTITY}\n${textRule}`;
+            const layout = ['family', 'card', 'indo'].includes(mode) ? `\n${XMAS_FAMILY_LAYOUT}` : '';
+            return `${inputs}\n\n${body}\n${refLine ? '\n' + refLine + '\n' : ''}${customText ? '\nAdditional user direction: ' + customText + '\n' : ''}\nStyle: high-end professional holiday photography, 8K detail, flattering lighting.\n\n${XMAS_IDENTITY}${layout}\n${textRule}`;
         }
 
         const $ = (id) => document.getElementById(id);
@@ -22913,9 +22939,24 @@ Style: ultra-realistic, 8K, cinematic lighting, sharp focus. ${WC_NEGATIVE_PROMP
 
         let xmasRequest = null;
 
-        async function callGemini(prompt) {
+        function styleLabel(mode, key) {
+            const btn = panel.querySelector(`[data-xmas-group="${mode}"] [data-xmas-style="${key}"]`);
+            return btn ? btn.textContent.trim() : key;
+        }
+
+        function shuffled(list) {
+            const a = list.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        async function callGemini(prompt, editImage) {
             const req = xmasRequest;
             const parts = [{ text: prompt }];
+            if (editImage) parts.push({ inlineData: { mimeType: 'image/png', data: editImage.split(',')[1] } });
             req.faces.forEach(img => parts.push({ inlineData: { mimeType: img.mimeType, data: img.base64 } }));
             if (req.ref) parts.push({ inlineData: { mimeType: req.ref.mimeType, data: req.ref.base64 } });
             const payload = {
@@ -22937,8 +22978,18 @@ Style: ultra-realistic, 8K, cinematic lighting, sharp focus. ${WC_NEGATIVE_PROMP
             return null;
         }
 
-        function variantPrompt(index) {
-            return `${xmasBasePrompt}\n\n${XMAS_ANGLES[index % XMAS_ANGLES.length]}\nVariation ${index + 1}: vary pose and expression slightly while keeping every face exactly the same.`;
+        function variantPrompt(index, seed) {
+            const meta = xmasCardMeta[index];
+            const n = seed === undefined ? index : seed;
+            return `${meta.prompt}\n\n${XMAS_ANGLES[n % XMAS_ANGLES.length]}\nVariation ${n + 1}: vary pose and expression slightly while keeping every face exactly the same.`;
+        }
+
+        function editPrompt(instruction) {
+            const faceCount = xmasRequest.faces.length;
+            return `EDIT TASK: Image 1 is a finished holiday photo. Edit Image 1 following this instruction: "${instruction}".
+Change only what the instruction asks; keep everything else as similar as possible.
+Images 2 to ${faceCount + 1} are the original photos of the same real people: use them to keep every face EXACTLY the same (same face shape, eyes, nose, skin tone, age, ethnicity, hijab if present). Keep the same number of people.
+Photorealistic, no watermark, no logo. Do not add text unless the instruction asks for it.`;
         }
 
         function renderCard(card, index) {
@@ -22948,10 +22999,18 @@ Style: ultra-realistic, 8K, cinematic lighting, sharp focus. ${WC_NEGATIVE_PROMP
             card.innerHTML = `<img src="${url}" alt="Foto Natal ${index + 1}">
                 <div class="result-card-actions">
                     <button type="button" class="btn-preview" data-action="preview" data-index="${index}" title="Preview" aria-label="Preview"><i class="fas fa-search-plus"></i></button>
+                    <button type="button" class="btn-edit" data-action="edit" data-index="${index}" title="Edit" aria-label="Edit"><i class="fas fa-edit"></i></button>
                     <button type="button" class="btn-regenerate" data-action="regenerate" data-index="${index}" title="Regenerate" aria-label="Regenerate"><i class="fas fa-sync-alt"></i></button>
                     <button type="button" class="btn-download" data-action="download" data-index="${index}" data-filename="${filename}" title="Download" aria-label="Download"><i class="fas fa-download"></i></button>
                 </div>
                 <div class="image-counter">#${index + 1}</div>`;
+            const meta = xmasCardMeta[index];
+            if (meta && meta.label) {
+                const tag = document.createElement('div');
+                tag.className = 'xmas-theme-label';
+                tag.textContent = meta.label;
+                card.appendChild(tag);
+            }
         }
 
         function loadingCard(card) {
@@ -22976,18 +23035,52 @@ Style: ultra-realistic, 8K, cinematic lighting, sharp focus. ${WC_NEGATIVE_PROMP
                 if (xmasResults[index]) openPreview(xmasResults[index]);
             } else if (action === 'download') {
                 if (xmasResults[index]) await downloadImage(xmasResults[index], btn.dataset.filename);
+            } else if (action === 'edit') {
+                if (!xmasResults[index] || !xmasRequest) return;
+                xmasEditIndex = index;
+                editInput.value = '';
+                editModal.classList.remove('hidden');
+                setTimeout(() => editInput.focus(), 50);
             } else if (action === 'regenerate') {
                 const card = btn.closest('.result-card');
                 if (!card || card.dataset.busy === '1' || !xmasRequest) return;
                 card.dataset.busy = '1';
                 const old = xmasResults[index];
                 loadingCard(card);
-                const url = await callGemini(variantPrompt(index + Math.floor(Math.random() * 10) + 1));
+                const url = await callGemini(variantPrompt(index, index + Math.floor(Math.random() * 10) + 1));
                 xmasResults[index] = url || old;
                 renderCard(card, index);
                 delete card.dataset.busy;
                 if (!url) alert(window.__genFailText());
             }
+        });
+
+        const editModal = $('xmas-edit-modal');
+        const editInput = $('xmas-edit-input');
+        function closeEdit() {
+            editModal.classList.add('hidden');
+            xmasEditIndex = -1;
+        }
+        $('xmas-edit-cancel').addEventListener('click', closeEdit);
+        editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEdit(); });
+        $('xmas-edit-apply').addEventListener('click', async () => {
+            const instruction = (editInput.value || '').trim();
+            const index = xmasEditIndex;
+            if (!instruction) {
+                xmasMsg('Tulis perubahan yang kamu mau dulu.', 'Write the change you want first.', 'Tulis perubahan yang anda mahu dahulu.');
+                return;
+            }
+            closeEdit();
+            const card = resultsGrid.querySelector(`.result-card [data-action="edit"][data-index="${index}"]`)?.closest('.result-card');
+            if (!card || card.dataset.busy === '1') return;
+            card.dataset.busy = '1';
+            const old = xmasResults[index];
+            loadingCard(card);
+            const url = await callGemini(editPrompt(instruction), old);
+            xmasResults[index] = url || old;
+            renderCard(card, index);
+            delete card.dataset.busy;
+            if (!url) alert(window.__genFailText());
         });
 
         function currentGreeting() {
@@ -23006,15 +23099,24 @@ Style: ultra-realistic, 8K, cinematic lighting, sharp focus. ${WC_NEGATIVE_PROMP
                 return;
             }
             xmasRequest = { mode: xmasMode, faces: xmasFaces.slice(), ref: xmasRef, ratio: xmasRatio };
-            xmasBasePrompt = buildXmasPrompt({
+            const chosen = xmasStyleByMode[xmasMode];
+            const pool = shuffled(Object.keys(XMAS_SCENES[xmasMode] || XMAS_SCENES.family));
+            const promptOpts = {
                 mode: xmasMode,
-                style: xmasStyleByMode[xmasMode],
                 faceCount: xmasFaces.length,
                 hasRef: !!xmasRef,
                 refMode: xmasRefMode,
                 customText: (customPromptInput.value || '').trim(),
                 greeting: greeting,
                 senderName: xmasMode === 'card' ? (cardName.value || '').trim() : ''
+            };
+            xmasCardMeta = Array.from({ length: xmasCount }, (_, i) => {
+                const key = chosen === 'mix' ? pool[i % pool.length] : chosen;
+                return {
+                    style: key,
+                    label: chosen === 'mix' ? styleLabel(xmasMode, key) : '',
+                    prompt: buildXmasPrompt(Object.assign({}, promptOpts, { style: key }))
+                };
             });
             xmasResults = new Array(xmasCount).fill(null);
             emptyState.classList.add('hidden');
