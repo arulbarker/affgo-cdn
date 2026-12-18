@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '95';
+        const UPDATE_VERSION = '96';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '96',
+                dateId: 'Desember 2026',
+                dateEn: 'December 2026',
+                badgeKey: 'modal.fix-v96-badge',
+                badgeText: 'Update v96',
+                gradient: 'linear-gradient(135deg,#b91c1c,#15803d)',
+                borderColor: '#b91c1c',
+                icon: 'fa-tree',
+                iconColor: '#15803d',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v96-title-xmas',
+                        titleText: 'Baru: Foto Natal & Tahun Baru',
+                        bodyKey: 'modal.fix-v96-body-xmas',
+                        bodyText: 'Fitur baru di kategori Keluarga & Momen: Foto Keluarga Natal, Kartu Ucapan Natal, Foto Anak Natal, Foto Tahun Baru, Foto Pasangan Natal, dan Natal Nuansa Indonesia. Tiap fitur punya 4-5 gaya, ukuran siap pakai 1:1 untuk WA dan 9:16 untuk status, dan bisa ditambah foto referensi agar hasilnya meniru gaya foto yang kamu suka.'
+                    }
+                ]
+            },
             {
                 version: '95',
                 dateId: 'Desember 2026',
@@ -22613,6 +22632,440 @@ Style: ultra-realistic, 8K, cinematic lighting, sharp focus. ${WC_NEGATIVE_PROMP
         }
 
         checkWCReadyToGenerate();
+    })();
+
+    // ==================== FOTO NATAL & TAHUN BARU ====================
+    (function natalTahunBaruTab() {
+        const apiKey = "";
+        const panel = document.getElementById('content-natal-tahunbaru');
+        if (!panel) return;
+
+        const now = new Date();
+        const XMAS_NY_YEAR = now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear();
+        panel.querySelectorAll('.xmas-ny-year').forEach(el => { el.textContent = String(XMAS_NY_YEAR); });
+
+        const MAX_FACES = 6;
+        let xmasMode = 'family';
+        const xmasStyleByMode = { family: 'classic', card: 'classic', kids: 'santa', newyear: 'fireworks', couple: 'snow', indo: 'church' };
+        let xmasRatio = '1:1';
+        let xmasCount = 4;
+        let xmasRefMode = 'all';
+        let xmasFaces = [];
+        let xmasRef = null;
+        let xmasResults = [];
+        let xmasBasePrompt = '';
+        let xmasBusy = false;
+
+        const XMAS_IDENTITY = `IDENTITY (most important):
+- Include ALL the people visible in the uploaded photo(s) and ONLY them. If one group photo is uploaded, keep exactly the same number of people as in that photo. If several selfies are uploaded, each selfie is one different person.
+- Preserve the EXACT face of every person: same face shape, eyes, nose, lips, skin tone, hairline, age and ethnicity. Do not beautify into a different person, do not merge faces, do not swap faces between people.
+- Keep glasses, beards and hijab if present in the photo. Natural hands with five fingers, natural body proportions.
+- Photorealistic, sharp focus on every face, no watermark, no logo, no signature.`;
+
+        const XMAS_NO_TEXT = `- Do NOT add any text, letters or captions to the image.`;
+
+        const XMAS_ANGLES = [
+            'Camera: medium shot at eye level, everyone clearly visible.',
+            'Camera: slightly closer framing, warm bokeh background, faces large and sharp.',
+            'Camera: wider shot showing more of the festive setting.',
+            'Camera: candid laughing moment, natural interaction.',
+            'Camera: three-quarter angle, editorial holiday magazine style.',
+            'Camera: classic posed portrait, symmetrical composition.'
+        ];
+
+        const XMAS_SCENES = {
+            family: {
+                classic: 'the family wearing MATCHING red knitted Christmas sweaters, posing together in front of a big beautifully decorated Christmas tree with wrapped gifts underneath, warm fairy lights, cozy living room. Classic red-and-green Christmas family portrait.',
+                snow: 'the family wearing MATCHING cream-white winter knitwear and scarves, standing together in a snowy pine forest decorated with warm string lights, soft snow falling. Bright, clean white winter Christmas portrait.',
+                warm: 'the family wearing MATCHING burgundy Christmas outfits, gathered by a crackling fireplace with stockings, candles and a glowing Christmas tree on Christmas Eve night. Warm golden cozy light.',
+                tropic: 'the family wearing MATCHING red-and-white outfits with subtle batik accents, posing in front of a decorated Christmas tree on a bright tropical Indonesian home terrace with palm plants and poinsettias, warm sunny light, NO snow. Joyful tropical Christmas in Indonesia.',
+                pajama: 'the family wearing MATCHING red plaid Christmas pajamas, sitting together on a cozy sofa with knitted blankets and mugs of hot chocolate, Christmas tree and fairy lights behind. Playful cozy Christmas morning.'
+            },
+            card: {
+                classic: 'a luxurious red and gold Christmas card layout: deep red background, gold ornaments, holly leaves and a gold decorative border framing the photo.',
+                snow: 'a clean white winter Christmas card layout: soft snowflakes, frosted pine branches and silver accents framing the photo.',
+                warm: 'a warm Christmas Eve card layout: golden bokeh lights, candles and pine garland framing the photo, cozy golden tones.',
+                tropic: 'a tropical Indonesian Christmas card layout: red poinsettias, palm leaves, a subtle batik pattern border and warm sunny colors framing the photo, no snow.',
+                minimal: 'an elegant minimalist Christmas card layout: cream background, thin gold line border, a small pine sprig, lots of clean white space.'
+            },
+            kids: {
+                santa: 'the child dressed as a cute little Santa Claus in a red velvet suit with white fur trim and a Santa hat, holding a small sack of presents, in front of a decorated Christmas tree.',
+                elf: 'the child dressed as an adorable Christmas elf in a green outfit with a pointy hat and jingle bells, playing among wrapped presents in Santa\'s workshop setting.',
+                angel: 'the child dressed as a sweet little Christmas angel in a white flowing dress or robe with small soft feather wings and a gentle glowing halo, surrounded by warm soft lights and stars.',
+                reindeer: 'the child wearing a cute brown reindeer onesie with soft antlers and a red nose, sitting on a cozy rug next to the Christmas tree and presents.'
+            },
+            newyear: {
+                fireworks: 'the people on a rooftop at midnight on New Year\'s Eve, spectacular colorful fireworks exploding over a glittering city skyline behind them, holding sparklers, wearing stylish party outfits, firework glow on their faces.',
+                balloon: 'the people in a bright studio New Year photoshoot posing with large shiny gold foil number balloons that spell exactly "{YEAR}", gold confetti, champagne-gold and black backdrop.',
+                city: 'the people celebrating a New Year countdown in a lively city square at night, crowd and glowing lights behind them, fireworks in the sky, happy cheering.',
+                toast: 'the people making a midnight toast with sparkling glasses of non-alcoholic sparkling juice, golden confetti falling, warm golden lights and New Year decorations.'
+            },
+            couple: {
+                snow: 'the couple in a romantic snowy street at night, warm Christmas lights, snow gently falling, wearing elegant winter coats and scarves, holding hands and smiling at each other.',
+                lights: 'the couple walking under a glowing tunnel of Christmas lights at a festive Christmas market at night, bokeh lights, romantic warm mood.',
+                fireplace: 'the couple sitting close together by a cozy fireplace in a wooden cabin, knitted blankets, mugs of cocoa, a decorated Christmas tree, warm golden light.',
+                tropic: 'the couple on a tropical Indonesian Christmas Eve night, warm string lights on a terrace near the beach, a decorated palm tree, elegant outfits, romantic warm evening, no snow.'
+            },
+            indo: {
+                church: 'the people at a bright tropical Indonesian church on Christmas, white church with palm decorations and a nativity star, wearing neat elegant Sunday clothes, warm joyful atmosphere, no snow.',
+                ulos: 'the people wearing traditional Batak ulos woven cloth draped elegantly over festive outfits, in front of a Christmas tree decorated with ulos ornaments, a traditional Batak house in the background, warm daylight.',
+                batik: 'the people wearing MATCHING modern Christmas batik outfits in red and green motifs, posing in front of a Christmas tree in a modern Indonesian living room.',
+                kebaya: 'the women in elegant kebaya and the men in beskap or batik shirts, posing in front of a gold-and-white decorated Christmas tree, classic Indonesian elegance.',
+                village: 'the people celebrating Christmas in a green Indonesian village, bamboo star lanterns (bintang Natal) hanging from houses, a small church on a hill, warm afternoon light, no snow.'
+            }
+        };
+
+        function sceneFor(mode, style) {
+            const group = XMAS_SCENES[mode] || XMAS_SCENES.family;
+            const fallback = Object.keys(group)[0];
+            return (group[style] || group[fallback]).replace('{YEAR}', String(XMAS_NY_YEAR));
+        }
+
+        function buildXmasPrompt(opts) {
+            const { mode, style, faceCount, hasRef, refMode, customText, greeting, senderName } = opts;
+            let inputs = `IMPORTANT — Image inputs:\n- Images 1 to ${faceCount}: photos of the real people to include.`;
+            let refLine = '';
+            if (hasRef) {
+                const refIdx = faceCount + 1;
+                inputs += `\n- Image ${refIdx}: STYLE REFERENCE only. NEVER copy the faces or identities of anyone in this reference.`;
+                if (refMode === 'style') {
+                    refLine = `Reference usage: copy ONLY the color palette, lighting, editing tone, decorations and mood of Image ${refIdx}.`;
+                } else if (refMode === 'pose') {
+                    refLine = `Reference usage: copy ONLY the poses, arrangement of people, framing and camera angle of Image ${refIdx}.`;
+                } else {
+                    refLine = `Reference usage: recreate the overall look of Image ${refIdx} as closely as possible (poses, composition, outfits, colors, lighting, background) but with the real people from the photos.`;
+                }
+            }
+            const scene = sceneFor(mode, style);
+            let body;
+            let textRule = XMAS_NO_TEXT;
+            if (mode === 'card') {
+                body = `Design a ready-to-send Christmas greeting card. The main visual is a festive photo of the people from the photos (smiling, wearing Christmas outfits), placed inside ${scene}`;
+                const lines = [`"${greeting}"`];
+                if (senderName) lines.push(`"${senderName}"`);
+                textRule = `- Render ONLY this text, spelled EXACTLY as written, in elegant readable typography: ${lines.join(' and below it ')}. No other text, no extra words, no misspelling.`;
+            } else if (mode === 'kids') {
+                body = `Ultra-realistic, wholesome Christmas portrait of ${scene} Keep the child's real age and face exactly; cute, natural and child-appropriate.`;
+            } else if (mode === 'newyear') {
+                body = `Ultra-realistic New Year ${XMAS_NY_YEAR} celebration photo of ${scene}`;
+                if (style === 'balloon') textRule = `- The only text allowed is the balloon number "${XMAS_NY_YEAR}". No other text.`;
+            } else {
+                body = `Ultra-realistic Christmas photo of ${scene}`;
+            }
+            return `${inputs}\n\n${body}\n${refLine ? '\n' + refLine + '\n' : ''}${customText ? '\nAdditional user direction: ' + customText + '\n' : ''}\nStyle: high-end professional holiday photography, 8K detail, flattering lighting.\n\n${XMAS_IDENTITY}\n${textRule}`;
+        }
+
+        const $ = (id) => document.getElementById(id);
+        const facesInput = $('xmas-faces-upload');
+        const facesPreview = $('xmas-faces-preview');
+        const facesCount = $('xmas-faces-count');
+        const customPromptInput = $('xmas-custom-prompt');
+        const cardFields = $('xmas-card-fields');
+        const cardName = $('xmas-card-name');
+        const cardGreeting = $('xmas-card-greeting');
+        const cardCustom = $('xmas-card-custom');
+        const refInput = $('xmas-ref-upload');
+        const refBox = $('xmas-ref-box');
+        const refPreview = $('xmas-ref-preview');
+        const refRemove = $('xmas-ref-remove');
+        const refModeWrap = $('xmas-ref-mode-wrap');
+        const generateBtn = $('xmas-generate-btn');
+        const emptyState = $('xmas-empty-state');
+        const resultsHeader = $('xmas-results-header');
+        const resultsCount = $('xmas-results-count');
+        const resultsGrid = $('xmas-results-grid');
+        const downloadAllBtn = $('xmas-download-all-btn');
+        const previewModal = $('xmas-preview-modal');
+        const previewImage = $('xmas-preview-image');
+        const previewClose = $('xmas-preview-close');
+
+        function xmasMsg(id, en, ms) {
+            const text = window.tr3 ? window.tr3(id, en, ms) : id;
+            if (typeof showError === 'function') showError(text); else alert(text);
+        }
+
+        function readFile(file) {
+            return new Promise((resolve) => {
+                if (!file || file.size > 10 * 1024 * 1024) { resolve(null); return; }
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    const dataUrl = evt.target.result;
+                    resolve({ mimeType: (dataUrl.split(';')[0] || '').split(':')[1] || 'image/jpeg', base64: dataUrl.split(',')[1], dataUrl });
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function checkReady() {
+            if (generateBtn) generateBtn.disabled = xmasBusy || xmasFaces.length === 0;
+        }
+
+        function renderFaces() {
+            facesPreview.innerHTML = '';
+            facesPreview.classList.toggle('hidden', xmasFaces.length === 0);
+            facesCount.textContent = `${xmasFaces.length}/${MAX_FACES}`;
+            xmasFaces.forEach((img, idx) => {
+                const card = document.createElement('div');
+                card.className = 'relative aspect-square rounded-lg overflow-hidden border-2 border-red-300';
+                card.innerHTML = `<img src="${img.dataUrl}" class="w-full h-full object-cover" alt="Foto ${idx + 1}">
+                    <button type="button" data-xmas-face-remove="${idx}" class="xmas-face-remove" aria-label="Hapus">&times;</button>`;
+                facesPreview.appendChild(card);
+            });
+        }
+
+        facesInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            let skipped = false;
+            for (const file of files) {
+                if (xmasFaces.length >= MAX_FACES) { skipped = true; break; }
+                const img = await readFile(file);
+                if (img) xmasFaces.push(img); else skipped = true;
+            }
+            facesInput.value = '';
+            renderFaces();
+            checkReady();
+            if (skipped) xmasMsg('Maksimal 6 foto, masing-masing maks 10MB.', 'Maximum 6 photos, 10MB each.', 'Maksimum 6 foto, setiap satu maks 10MB.');
+        });
+
+        facesPreview.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-xmas-face-remove]');
+            if (!btn) return;
+            e.preventDefault();
+            xmasFaces.splice(parseInt(btn.dataset.xmasFaceRemove, 10), 1);
+            renderFaces();
+            checkReady();
+        });
+
+        refInput.addEventListener('change', async (e) => {
+            const img = await readFile(e.target.files && e.target.files[0]);
+            refInput.value = '';
+            if (!img) { xmasMsg('Foto referensi maks 10MB.', 'Reference photo max 10MB.', 'Foto rujukan maks 10MB.'); return; }
+            xmasRef = img;
+            refPreview.src = img.dataUrl;
+            refPreview.classList.remove('hidden');
+            refBox.classList.add('has-image');
+            refRemove.classList.remove('hidden');
+            refModeWrap.classList.remove('hidden');
+        });
+
+        refRemove.addEventListener('click', (e) => {
+            e.preventDefault();
+            xmasRef = null;
+            refPreview.src = '';
+            refPreview.classList.add('hidden');
+            refBox.classList.remove('has-image');
+            refRemove.classList.add('hidden');
+            refModeWrap.classList.add('hidden');
+        });
+
+        function selectIn(buttons, btn) {
+            buttons.forEach(b => b.classList.toggle('selected', b === btn));
+        }
+
+        const modeButtons = panel.querySelectorAll('#xmas-mode-tabs [data-xmas-mode]');
+        modeButtons.forEach(btn => btn.addEventListener('click', () => {
+            selectIn(modeButtons, btn);
+            xmasMode = btn.dataset.xmasMode;
+            panel.querySelectorAll('#xmas-style-groups [data-xmas-group]').forEach(g => {
+                g.classList.toggle('hidden', g.dataset.xmasGroup !== xmasMode);
+            });
+            cardFields.classList.toggle('hidden', xmasMode !== 'card');
+        }));
+
+        panel.querySelectorAll('#xmas-style-groups [data-xmas-group]').forEach(group => {
+            const buttons = group.querySelectorAll('[data-xmas-style]');
+            buttons.forEach(btn => btn.addEventListener('click', () => {
+                selectIn(buttons, btn);
+                xmasStyleByMode[group.dataset.xmasGroup] = btn.dataset.xmasStyle;
+            }));
+        });
+
+        cardGreeting.addEventListener('change', () => {
+            cardCustom.classList.toggle('hidden', cardGreeting.value !== '__custom');
+        });
+
+        function bindOptions(selector, attr, onPick) {
+            const buttons = panel.querySelectorAll(selector);
+            buttons.forEach(btn => btn.addEventListener('click', () => {
+                selectIn(buttons, btn);
+                onPick(btn.getAttribute(attr));
+            }));
+        }
+        bindOptions('#xmas-ref-mode [data-xmas-refmode]', 'data-xmas-refmode', (v) => { xmasRefMode = v; });
+        bindOptions('#xmas-ratio-options [data-xmas-ratio]', 'data-xmas-ratio', (v) => { xmasRatio = v; });
+        bindOptions('#xmas-count-selection-grid [data-xmas-count]', 'data-xmas-count', (v) => { xmasCount = parseInt(v, 10) || 4; });
+
+        function openPreview(url) {
+            previewImage.src = url;
+            previewModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closePreview() {
+            previewModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+        previewClose.addEventListener('click', closePreview);
+        previewModal.addEventListener('click', (e) => { if (e.target === previewModal) closePreview(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !previewModal.classList.contains('hidden')) closePreview();
+        });
+
+        let xmasRequest = null;
+
+        async function callGemini(prompt) {
+            const req = xmasRequest;
+            const parts = [{ text: prompt }];
+            req.faces.forEach(img => parts.push({ inlineData: { mimeType: img.mimeType, data: img.base64 } }));
+            if (req.ref) parts.push({ inlineData: { mimeType: req.ref.mimeType, data: req.ref.base64 } });
+            const payload = {
+                contents: [{ parts }],
+                generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: req.ratio } }
+            };
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    const result = await response.json();
+                    const data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                    if (data) return `data:image/png;base64,${data}`;
+                } catch (err) {
+                    console.error('Foto Natal generate error:', err);
+                }
+                await new Promise(r => setTimeout(r, 1200));
+            }
+            return null;
+        }
+
+        function variantPrompt(index) {
+            return `${xmasBasePrompt}\n\n${XMAS_ANGLES[index % XMAS_ANGLES.length]}\nVariation ${index + 1}: vary pose and expression slightly while keeping every face exactly the same.`;
+        }
+
+        function renderCard(card, index) {
+            const url = xmasResults[index];
+            const filename = `foto-natal-${xmasRequest ? xmasRequest.mode : 'xmas'}-${index + 1}.png`;
+            card.className = 'result-card';
+            card.innerHTML = `<img src="${url}" alt="Foto Natal ${index + 1}">
+                <div class="result-card-actions">
+                    <button type="button" class="btn-preview" data-action="preview" data-index="${index}" title="Preview" aria-label="Preview"><i class="fas fa-search-plus"></i></button>
+                    <button type="button" class="btn-regenerate" data-action="regenerate" data-index="${index}" title="Regenerate" aria-label="Regenerate"><i class="fas fa-sync-alt"></i></button>
+                    <button type="button" class="btn-download" data-action="download" data-index="${index}" data-filename="${filename}" title="Download" aria-label="Download"><i class="fas fa-download"></i></button>
+                </div>
+                <div class="image-counter">#${index + 1}</div>`;
+        }
+
+        function loadingCard(card) {
+            card.className = 'result-card result-card-loading';
+            card.innerHTML = '<div class="animate-spin rounded-full h-10 w-10 border-b-4 border-t-4 border-red-500"></div>';
+        }
+
+        async function downloadImage(url, filename) {
+            if (window.downloadDataURINew) { await window.downloadDataURINew(url, filename); return; }
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+        }
+
+        resultsGrid.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const index = parseInt(btn.dataset.index, 10);
+            const action = btn.dataset.action;
+            if (action === 'preview') {
+                if (xmasResults[index]) openPreview(xmasResults[index]);
+            } else if (action === 'download') {
+                if (xmasResults[index]) await downloadImage(xmasResults[index], btn.dataset.filename);
+            } else if (action === 'regenerate') {
+                const card = btn.closest('.result-card');
+                if (!card || card.dataset.busy === '1' || !xmasRequest) return;
+                card.dataset.busy = '1';
+                const old = xmasResults[index];
+                loadingCard(card);
+                const url = await callGemini(variantPrompt(index + Math.floor(Math.random() * 10) + 1));
+                xmasResults[index] = url || old;
+                renderCard(card, index);
+                delete card.dataset.busy;
+                if (!url) alert(window.__genFailText());
+            }
+        });
+
+        function currentGreeting() {
+            if (cardGreeting.value === '__custom') return (cardCustom.value || '').trim();
+            return cardGreeting.value;
+        }
+
+        async function generateAll() {
+            if (xmasFaces.length === 0) {
+                xmasMsg('Upload minimal 1 foto dulu.', 'Upload at least 1 photo first.', 'Muat naik sekurang-kurangnya 1 foto dahulu.');
+                return;
+            }
+            const greeting = xmasMode === 'card' ? currentGreeting() : '';
+            if (xmasMode === 'card' && !greeting) {
+                xmasMsg('Tulis ucapan kartunya dulu.', 'Write the card greeting first.', 'Tulis ucapan kad dahulu.');
+                return;
+            }
+            xmasRequest = { mode: xmasMode, faces: xmasFaces.slice(), ref: xmasRef, ratio: xmasRatio };
+            xmasBasePrompt = buildXmasPrompt({
+                mode: xmasMode,
+                style: xmasStyleByMode[xmasMode],
+                faceCount: xmasFaces.length,
+                hasRef: !!xmasRef,
+                refMode: xmasRefMode,
+                customText: (customPromptInput.value || '').trim(),
+                greeting: greeting,
+                senderName: xmasMode === 'card' ? (cardName.value || '').trim() : ''
+            });
+            xmasResults = new Array(xmasCount).fill(null);
+            emptyState.classList.add('hidden');
+            resultsHeader.classList.add('hidden');
+            downloadAllBtn.classList.add('hidden');
+            resultsGrid.innerHTML = '';
+            resultsGrid.classList.remove('hidden');
+            const cards = [];
+            for (let i = 0; i < xmasCount; i++) {
+                const card = document.createElement('div');
+                loadingCard(card);
+                resultsGrid.appendChild(card);
+                cards.push(card);
+            }
+            if (window.innerWidth < 1024) resultsGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            await Promise.allSettled(cards.map(async (card, i) => {
+                const url = await callGemini(variantPrompt(i));
+                if (url) { xmasResults[i] = url; renderCard(card, i); } else { card.remove(); }
+            }));
+
+            const ok = xmasResults.filter(Boolean).length;
+            if (ok === 0) {
+                resultsGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                alert(window.__genFailText());
+                return;
+            }
+            resultsCount.textContent = ok;
+            resultsHeader.classList.remove('hidden');
+            downloadAllBtn.classList.remove('hidden');
+        }
+
+        generateBtn.addEventListener('click', async () => {
+            if (generateBtn.disabled) return;
+            xmasBusy = true;
+            checkReady();
+            try { await generateAll(); }
+            finally { xmasBusy = false; checkReady(); }
+        });
+
+        downloadAllBtn.addEventListener('click', async () => {
+            const mode = xmasRequest ? xmasRequest.mode : 'xmas';
+            const list = xmasResults.map((url, i) => ({ url, i })).filter(x => x.url);
+            for (const { url, i } of list) {
+                await downloadImage(url, `foto-natal-${mode}-${i + 1}.png`);
+                await new Promise(r => setTimeout(r, 400));
+            }
+        });
+
+        checkReady();
     })();
 
     // ==================== PRODUCT PREMIUM (Foto Produk Premium) ====================

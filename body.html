@@ -10,7 +10,7 @@
         <!-- Floating badge top-right -->
         <div style="position:absolute;top:16px;right:16px;background:linear-gradient(135deg,#ea580c,#c2410c);color:white;font-size:0.75rem;font-weight:700;padding:5px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(234,88,12,0.4);z-index:1;" data-i18n="login.badge-features">90+ FITUR &#x26A1;</div>
         <!-- Floating version badge top-left (auto-sync dari UPDATE_VERSION via JS) -->
-        <div id="login-version-badge" style="position:absolute;top:16px;left:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:white;font-size:0.75rem;font-weight:700;padding:5px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(22,163,74,0.4);z-index:1;">V95</div>
+        <div id="login-version-badge" style="position:absolute;top:16px;left:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:white;font-size:0.75rem;font-weight:700;padding:5px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(22,163,74,0.4);z-index:1;">V96</div>
         <div class="login-box">
             <!-- AG Logo badge -->
             <div style="background:linear-gradient(135deg,#16a34a,#15803d);width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:1.35rem;font-weight:900;color:white;box-shadow:0 6px 18px rgba(22,163,74,0.4);">AG</div>
@@ -55,7 +55,7 @@
         <button type="button" id="mobile-drawer-toggle" aria-label="Buka menu" aria-expanded="false">
             <i class="fas fa-bars"></i>
         </button>
-        <h1><i class="fas fa-magic"></i> Affiliate Go Foto Studio <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-2 py-1 rounded-full">V95</span></h1>
+        <h1><i class="fas fa-magic"></i> Affiliate Go Foto Studio <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-2 py-1 rounded-full">V96</span></h1>
     </div>
     <div id="a2hs-banner" class="a2hs-banner" role="region" aria-label="Pasang di layar utama">
         <i class="fas fa-mobile-screen-button a2hs-icon"></i>
@@ -76,7 +76,7 @@
                 </h1>
                 <p class="text-xs text-gray-500 mt-1">by Arul CG</p>
                 <div class="mt-2">
-                    <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-3 py-1 rounded-full font-semibold shadow-lg">V95</span>
+                    <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-3 py-1 rounded-full font-semibold shadow-lg">V96</span>
                 </div>
                 <div class="lang-dropdown mt-2" id="lang-dropdown-desktop">
                     <button type="button" class="lang-dd-btn" aria-haspopup="listbox" aria-expanded="false">
@@ -304,6 +304,10 @@
                     <button data-tab="kartu-lebaran" class="main-tab-btn">
                         <i class="fas fa-envelope-open-text"></i>
                         <span class="btn-text">Kartu Lebaran</span>
+                    </button>
+                    <button data-tab="natal-tahunbaru" class="main-tab-btn">
+                        <i class="fas fa-tree"></i>
+                        <span class="btn-text" data-i18n="nav.natal-tahunbaru">Foto Natal</span>
                     </button>
                     <button data-tab="worldcup" class="main-tab-btn">
                         <i class="fas fa-trophy"></i>
@@ -6329,6 +6333,220 @@
                     <i class="fas fa-times"></i>
                 </button>
                 <img id="wc-preview-image" src="" alt="Preview" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl">
+            </div>
+        </div>
+
+        <!-- TAB: FOTO NATAL & TAHUN BARU -->
+        <div id="content-natal-tahunbaru" class="main-content-panel hidden">
+            <div class="container mx-auto max-w-7xl">
+                <header class="text-center mb-6">
+                    <div class="inline-flex items-center gap-3 mb-3">
+                        <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg xmas-gradient-bg">
+                            <i class="fas fa-tree text-white text-2xl"></i>
+                        </div>
+                        <h1 class="text-3xl md:text-5xl font-bold xmas-title" data-i18n="xmas.h1">Foto Natal</h1>
+                    </div>
+                    <p class="text-base md:text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed" data-i18n="xmas.subtitle">Pilih fitur, upload foto, pilih gaya. Wajah tetap mirip aslinya, tanpa watermark.</p>
+                </header>
+
+                <div id="xmas-mode-tabs" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2 mb-8">
+                    <button type="button" data-xmas-mode="family" class="xmas-mode-btn selected"><i class="fas fa-people-roof"></i><span data-i18n="xmas.mode-family">Foto Keluarga Natal</span></button>
+                    <button type="button" data-xmas-mode="card" class="xmas-mode-btn"><i class="fas fa-envelope-open-text"></i><span data-i18n="xmas.mode-card">Kartu Ucapan Natal</span></button>
+                    <button type="button" data-xmas-mode="kids" class="xmas-mode-btn"><i class="fas fa-child"></i><span data-i18n="xmas.mode-kids">Foto Anak Natal</span></button>
+                    <button type="button" data-xmas-mode="newyear" class="xmas-mode-btn"><i class="fas fa-champagne-glasses"></i><span><span data-i18n="xmas.mode-newyear">Foto Tahun Baru</span> <span class="xmas-ny-year"></span></span></button>
+                    <button type="button" data-xmas-mode="couple" class="xmas-mode-btn"><i class="fas fa-heart"></i><span data-i18n="xmas.mode-couple">Foto Pasangan Natal</span></button>
+                    <button type="button" data-xmas-mode="indo" class="xmas-mode-btn"><i class="fas fa-church"></i><span data-i18n="xmas.mode-indo">Natal Nuansa Indonesia</span></button>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-8 w-full">
+                    <div class="w-full lg:w-5/12 flex-shrink-0">
+                        <div class="card xmas-card p-6 md:p-8 lg:sticky lg:top-6 shadow-xl rounded-2xl">
+                            <div class="flex flex-col gap-6">
+
+                                <!-- Step 1: Foto -->
+                                <div>
+                                    <div class="flex items-center gap-3 mb-4">
+                                        <div class="xmas-step-num">1</div>
+                                        <h3 class="text-lg font-bold text-gray-800" data-i18n="xmas.step-faces">Upload Foto (1-6)</h3>
+                                    </div>
+                                    <label for="xmas-faces-upload" class="xmas-upload">
+                                        <div class="flex flex-col items-center gap-2">
+                                            <i class="fas fa-users text-4xl text-red-600"></i>
+                                            <span class="font-semibold text-red-800" data-i18n="xmas.faces-cta">Klik untuk upload foto</span>
+                                            <span class="text-sm text-gray-500" data-i18n="xmas.faces-hint">Boleh 1 foto bareng (keluarga/pasangan), atau beberapa selfie per orang. Wajah terlihat jelas.</span>
+                                            <span class="text-sm font-medium text-green-700" id="xmas-faces-count">0/6</span>
+                                        </div>
+                                        <input type="file" id="xmas-faces-upload" class="hidden" accept="image/png, image/jpeg, image/webp, image/heic, .heic" multiple>
+                                    </label>
+                                    <div id="xmas-faces-preview" class="mt-3 hidden grid grid-cols-3 gap-2"></div>
+                                </div>
+
+                                <!-- Step 2: Gaya (4-5 per fitur) -->
+                                <div>
+                                    <div class="flex items-center gap-3 mb-4">
+                                        <div class="xmas-step-num">2</div>
+                                        <h3 class="text-lg font-bold text-gray-800" data-i18n="xmas.step-style">Pilih Gaya</h3>
+                                    </div>
+                                    <div id="xmas-style-groups">
+                                        <div data-xmas-group="family" class="grid grid-cols-2 gap-2">
+                                            <button type="button" data-xmas-style="classic" class="option-btn-xmas selected" data-i18n="xmas.st-family-classic">Klasik Merah</button>
+                                            <button type="button" data-xmas-style="snow" class="option-btn-xmas" data-i18n="xmas.st-family-snow">Salju Putih</button>
+                                            <button type="button" data-xmas-style="warm" class="option-btn-xmas" data-i18n="xmas.st-family-warm">Malam Natal Hangat</button>
+                                            <button type="button" data-xmas-style="tropic" class="option-btn-xmas" data-i18n="xmas.st-family-tropic">Natal Tropis Indonesia</button>
+                                            <button type="button" data-xmas-style="pajama" class="option-btn-xmas col-span-2" data-i18n="xmas.st-family-pajama">Piyama Kembar</button>
+                                        </div>
+                                        <div data-xmas-group="card" class="grid grid-cols-2 gap-2 hidden">
+                                            <button type="button" data-xmas-style="classic" class="option-btn-xmas selected" data-i18n="xmas.st-card-classic">Klasik Merah Emas</button>
+                                            <button type="button" data-xmas-style="snow" class="option-btn-xmas" data-i18n="xmas.st-card-snow">Salju Putih</button>
+                                            <button type="button" data-xmas-style="warm" class="option-btn-xmas" data-i18n="xmas.st-card-warm">Malam Natal Hangat</button>
+                                            <button type="button" data-xmas-style="tropic" class="option-btn-xmas" data-i18n="xmas.st-card-tropic">Natal Tropis Indonesia</button>
+                                            <button type="button" data-xmas-style="minimal" class="option-btn-xmas col-span-2" data-i18n="xmas.st-card-minimal">Minimalis Elegan</button>
+                                        </div>
+                                        <div data-xmas-group="kids" class="grid grid-cols-2 gap-2 hidden">
+                                            <button type="button" data-xmas-style="santa" class="option-btn-xmas selected" data-i18n="xmas.st-kids-santa">Sinterklas Cilik</button>
+                                            <button type="button" data-xmas-style="elf" class="option-btn-xmas" data-i18n="xmas.st-kids-elf">Elf Lucu</button>
+                                            <button type="button" data-xmas-style="angel" class="option-btn-xmas" data-i18n="xmas.st-kids-angel">Malaikat Kecil</button>
+                                            <button type="button" data-xmas-style="reindeer" class="option-btn-xmas" data-i18n="xmas.st-kids-reindeer">Kostum Rusa Kutub</button>
+                                        </div>
+                                        <div data-xmas-group="newyear" class="grid grid-cols-2 gap-2 hidden">
+                                            <button type="button" data-xmas-style="fireworks" class="option-btn-xmas selected" data-i18n="xmas.st-ny-fireworks">Kembang Api</button>
+                                            <button type="button" data-xmas-style="balloon" class="option-btn-xmas" data-i18n="xmas.st-ny-balloon">Balon Angka Tahun</button>
+                                            <button type="button" data-xmas-style="city" class="option-btn-xmas" data-i18n="xmas.st-ny-city">Countdown di Kota</button>
+                                            <button type="button" data-xmas-style="toast" class="option-btn-xmas" data-i18n="xmas.st-ny-toast">Bersulang Tengah Malam</button>
+                                        </div>
+                                        <div data-xmas-group="couple" class="grid grid-cols-2 gap-2 hidden">
+                                            <button type="button" data-xmas-style="snow" class="option-btn-xmas selected" data-i18n="xmas.st-couple-snow">Salju Romantis</button>
+                                            <button type="button" data-xmas-style="lights" class="option-btn-xmas" data-i18n="xmas.st-couple-lights">Lampu Natal Kota</button>
+                                            <button type="button" data-xmas-style="fireplace" class="option-btn-xmas" data-i18n="xmas.st-couple-fireplace">Depan Perapian</button>
+                                            <button type="button" data-xmas-style="tropic" class="option-btn-xmas" data-i18n="xmas.st-couple-tropic">Malam Natal Tropis</button>
+                                        </div>
+                                        <div data-xmas-group="indo" class="grid grid-cols-2 gap-2 hidden">
+                                            <button type="button" data-xmas-style="church" class="option-btn-xmas selected" data-i18n="xmas.st-indo-church">Gereja Tropis</button>
+                                            <button type="button" data-xmas-style="ulos" class="option-btn-xmas" data-i18n="xmas.st-indo-ulos">Kain Ulos</button>
+                                            <button type="button" data-xmas-style="batik" class="option-btn-xmas" data-i18n="xmas.st-indo-batik">Batik Natal</button>
+                                            <button type="button" data-xmas-style="kebaya" class="option-btn-xmas" data-i18n="xmas.st-indo-kebaya">Kebaya &amp; Beskap</button>
+                                            <button type="button" data-xmas-style="village" class="option-btn-xmas col-span-2" data-i18n="xmas.st-indo-village">Natal di Kampung</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Isian khusus Kartu Ucapan -->
+                                <div id="xmas-card-fields" class="hidden">
+                                    <div class="flex items-center gap-3 mb-4">
+                                        <div class="xmas-step-num"><i class="fas fa-pen"></i></div>
+                                        <h3 class="text-lg font-bold text-gray-800" data-i18n="xmas.step-card">Isi Kartu</h3>
+                                    </div>
+                                    <label for="xmas-card-name" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="xmas.card-name-label">Nama keluarga / pengirim (opsional)</label>
+                                    <input type="text" id="xmas-card-name" maxlength="40" class="xmas-input mb-3" data-i18n-placeholder="xmas.card-name-ph" placeholder="Contoh: Keluarga Simanjuntak">
+                                    <label for="xmas-card-greeting" class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="xmas.card-greet-label">Ucapan</label>
+                                    <select id="xmas-card-greeting" class="xmas-input mb-3">
+                                        <option value="Selamat Hari Natal &amp; Tahun Baru">Selamat Hari Natal &amp; Tahun Baru</option>
+                                        <option value="Merry Christmas &amp; Happy New Year">Merry Christmas &amp; Happy New Year</option>
+                                        <option value="Damai Natal Menyertai Kita Semua">Damai Natal Menyertai Kita Semua</option>
+                                        <option value="Selamat Natal, Penuh Kasih &amp; Sukacita">Selamat Natal, Penuh Kasih &amp; Sukacita</option>
+                                        <option value="__custom" data-i18n="xmas.card-greet-custom">Ketik ucapan sendiri...</option>
+                                    </select>
+                                    <input type="text" id="xmas-card-custom" maxlength="80" class="xmas-input hidden" data-i18n-placeholder="xmas.card-custom-ph" placeholder="Tulis ucapanmu (maks 80 huruf)">
+                                </div>
+
+                                <!-- Step 3: Foto Referensi (opsional) -->
+                                <div>
+                                    <div class="flex items-center gap-3 mb-4">
+                                        <div class="xmas-step-num">3</div>
+                                        <h3 class="text-lg font-bold text-gray-800" data-i18n="xmas.step-ref">Foto Referensi (opsional)</h3>
+                                    </div>
+                                    <p class="text-sm text-gray-500 mb-2" data-i18n="xmas.ref-hint">Punya contoh foto Natal yang kamu suka? Upload di sini, AI akan meniru gayanya.</p>
+                                    <div class="relative">
+                                        <label for="xmas-ref-upload" id="xmas-ref-box" class="xmas-upload">
+                                            <div class="xmas-upload-prompt flex flex-col items-center gap-2">
+                                                <i class="fas fa-image text-3xl text-green-700"></i>
+                                                <span class="font-semibold text-green-800" data-i18n="xmas.ref-cta">Klik untuk upload foto referensi</span>
+                                            </div>
+                                            <img id="xmas-ref-preview" src="" alt="Referensi" class="xmas-ref-preview hidden">
+                                            <input type="file" id="xmas-ref-upload" class="hidden" accept="image/png, image/jpeg, image/webp, image/heic, .heic">
+                                        </label>
+                                        <button type="button" id="xmas-ref-remove" class="xmas-remove-btn hidden" title="Hapus" aria-label="Hapus foto referensi"><i class="fas fa-times"></i></button>
+                                    </div>
+                                    <div id="xmas-ref-mode-wrap" class="hidden mt-3">
+                                        <p class="text-sm font-semibold text-gray-700 mb-2" data-i18n="xmas.ref-mode-label">Yang ditiru dari referensi:</p>
+                                        <div id="xmas-ref-mode" class="grid grid-cols-3 gap-2">
+                                            <button type="button" data-xmas-refmode="all" class="option-btn-xmas selected" data-i18n="xmas.ref-mode-all">Semua</button>
+                                            <button type="button" data-xmas-refmode="style" class="option-btn-xmas" data-i18n="xmas.ref-mode-style">Gaya & Warna</button>
+                                            <button type="button" data-xmas-refmode="pose" class="option-btn-xmas" data-i18n="xmas.ref-mode-pose">Pose & Komposisi</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step 4: Arahan Tambahan -->
+                                <div>
+                                    <div class="flex items-center gap-3 mb-4">
+                                        <div class="xmas-step-num">4</div>
+                                        <h3 class="text-lg font-bold text-gray-800" data-i18n="xmas.step-prompt">Arahan Tambahan (opsional)</h3>
+                                    </div>
+                                    <textarea id="xmas-custom-prompt" rows="2" class="xmas-input resize-none" data-i18n-placeholder="xmas.prompt-ph" placeholder="Contoh: sweater hijau, ada anjing di samping"></textarea>
+                                </div>
+
+                                <!-- Step 5: Ukuran -->
+                                <div>
+                                    <div class="flex items-center gap-3 mb-4">
+                                        <div class="xmas-step-num">5</div>
+                                        <h3 class="text-lg font-bold text-gray-800" data-i18n="xmas.step-ratio">Ukuran</h3>
+                                    </div>
+                                    <div id="xmas-ratio-options" class="grid grid-cols-4 gap-2">
+                                        <button type="button" data-xmas-ratio="1:1" class="option-btn-xmas selected">1:1</button>
+                                        <button type="button" data-xmas-ratio="9:16" class="option-btn-xmas">9:16</button>
+                                        <button type="button" data-xmas-ratio="4:5" class="option-btn-xmas">4:5</button>
+                                        <button type="button" data-xmas-ratio="16:9" class="option-btn-xmas">16:9</button>
+                                    </div>
+                                    <p class="text-sm text-gray-500 mt-2" data-i18n="xmas.ratio-hint">1:1 untuk WA & feed IG, 9:16 untuk status & story. Mau dicetak? Perbesar hasilnya di menu Upscale (2K/4K).</p>
+                                </div>
+
+                                <!-- Step 6: Jumlah -->
+                                <div>
+                                    <div class="flex items-center gap-3 mb-4">
+                                        <div class="xmas-step-num">6</div>
+                                        <h3 class="text-lg font-bold text-gray-800" data-i18n="xmas.step-count">Jumlah Foto</h3>
+                                    </div>
+                                    <div id="xmas-count-selection-grid" class="grid grid-cols-6 gap-2">
+                                        <button type="button" data-xmas-count="1" class="option-btn-xmas">1</button>
+                                        <button type="button" data-xmas-count="2" class="option-btn-xmas">2</button>
+                                        <button type="button" data-xmas-count="3" class="option-btn-xmas">3</button>
+                                        <button type="button" data-xmas-count="4" class="option-btn-xmas selected">4</button>
+                                        <button type="button" data-xmas-count="6" class="option-btn-xmas">6</button>
+                                        <button type="button" data-xmas-count="8" class="option-btn-xmas">8</button>
+                                    </div>
+                                </div>
+
+                                <button type="button" id="xmas-generate-btn" class="w-full text-white font-bold py-4 px-8 rounded-2xl flex items-center justify-center text-lg shadow-xl hover:shadow-2xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed xmas-gradient-bg" disabled>
+                                    <i class="fas fa-gift mr-3 text-xl"></i>
+                                    <span data-i18n="xmas.generate-btn">Buat Foto</span>
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <main class="flex-1 lg:w-7/12">
+                        <div id="xmas-empty-state" class="xmas-panel bg-white rounded-2xl shadow-lg p-12 border border-red-100 text-center">
+                            <i class="fas fa-snowflake text-6xl mb-4 text-red-500"></i>
+                            <p class="text-lg text-gray-600" data-i18n="xmas.empty-state">Upload foto lalu pilih gaya untuk mulai</p>
+                        </div>
+                        <div id="xmas-results-header" class="hidden mb-4 flex items-center justify-between gap-3 flex-wrap">
+                            <h3 class="text-xl font-bold text-gray-800"><span data-i18n="xmas.results">Hasil</span> <span id="xmas-results-count" class="text-sm font-normal text-gray-500">0</span></h3>
+                            <button type="button" id="xmas-download-all-btn" class="hidden text-white text-sm font-semibold py-3 px-4 rounded-lg flex items-center gap-2 xmas-gradient-bg">
+                                <i class="fas fa-download"></i><span data-i18n="xmas.download-all">Download Semua</span>
+                            </button>
+                        </div>
+                        <div id="xmas-results-grid" class="result-grid hidden"></div>
+                    </main>
+                </div>
+            </div>
+
+            <div id="xmas-preview-modal" class="hidden fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4">
+                <button id="xmas-preview-close" type="button" class="absolute top-4 right-4 w-12 h-12 bg-white/20 hover:bg-white/40 text-white rounded-full flex items-center justify-center text-xl" aria-label="Close preview">
+                    <i class="fas fa-times"></i>
+                </button>
+                <img id="xmas-preview-image" src="" alt="Preview" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl">
             </div>
         </div>
 
@@ -20334,7 +20552,7 @@
     <button id="update-info-btn" class="text-white rounded-full w-16 h-16 flex items-center justify-center shadow-xl relative" style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);">
         <div class="flex flex-col items-center leading-none pointer-events-none">
             <i class="fas fa-bolt text-sm"></i>
-            <span class="text-xs font-bold mt-0.5">V95</span>
+            <span class="text-xs font-bold mt-0.5">V96</span>
         </div>
         <span class="update-notif-dot"></span>
     </button>
