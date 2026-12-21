@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '97';
+        const UPDATE_VERSION = '98';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '98',
+                dateId: 'Desember 2026',
+                dateEn: 'December 2026',
+                badgeKey: 'modal.fix-v98-badge',
+                badgeText: 'Update v98',
+                gradient: 'linear-gradient(135deg,#b91c1c,#15803d)',
+                borderColor: '#b91c1c',
+                icon: 'fa-rotate-right',
+                iconColor: '#22c55e',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v98-title-xmas-retry',
+                        titleText: 'Foto Natal: Foto Gagal Kini Bisa Dicoba Lagi',
+                        bodyKey: 'modal.fix-v98-body-xmas-retry',
+                        bodyText: 'Kalau ada foto yang gagal dibuat, kartunya tidak lagi hilang diam-diam. Kartu itu kini menjelaskan penyebabnya dan punya tombol Coba Lagi, jadi kamu tetap dapat jumlah foto yang kamu pilih tanpa mengulang semuanya.'
+                    }
+                ]
+            },
             {
                 version: '97',
                 dateId: 'Desember 2026',
@@ -23018,6 +23037,23 @@ Photorealistic, no watermark, no logo. Do not add text unless the instruction as
             card.innerHTML = '<div class="animate-spin rounded-full h-10 w-10 border-b-4 border-t-4 border-red-500"></div>';
         }
 
+        function failedCard(card, index) {
+            const retryText = window.tr3 ? window.tr3('Coba Lagi', 'Try Again', 'Cuba Lagi') : 'Coba Lagi';
+            card.className = 'result-card result-card-failed';
+            card.innerHTML = `<div class="image-counter">#${index + 1}</div>
+                <i class="fas fa-triangle-exclamation xmas-fail-icon" aria-hidden="true"></i>
+                <p class="xmas-fail-text" data-no-i18n></p>
+                <button type="button" class="xmas-fail-retry" data-action="regenerate" data-index="${index}"><i class="fas fa-sync-alt"></i><span data-i18n="xmas.fail-retry">${retryText}</span></button>`;
+            card.querySelector('.xmas-fail-text').textContent = window.__genFailText();
+        }
+
+        function updateSummary() {
+            const ok = xmasResults.filter(Boolean).length;
+            resultsCount.textContent = ok;
+            resultsHeader.classList.toggle('hidden', ok === 0);
+            downloadAllBtn.classList.toggle('hidden', ok === 0);
+        }
+
         async function downloadImage(url, filename) {
             if (window.downloadDataURINew) { await window.downloadDataURINew(url, filename); return; }
             const a = document.createElement('a');
@@ -23049,9 +23085,10 @@ Photorealistic, no watermark, no logo. Do not add text unless the instruction as
                 loadingCard(card);
                 const url = await callGemini(variantPrompt(index, index + Math.floor(Math.random() * 10) + 1));
                 xmasResults[index] = url || old;
-                renderCard(card, index);
+                if (xmasResults[index]) renderCard(card, index); else failedCard(card, index);
                 delete card.dataset.busy;
-                if (!url) alert(window.__genFailText());
+                updateSummary();
+                if (!url && old) alert(window.__genFailText());
             }
         });
 
@@ -23135,7 +23172,7 @@ Photorealistic, no watermark, no logo. Do not add text unless the instruction as
 
             await Promise.allSettled(cards.map(async (card, i) => {
                 const url = await callGemini(variantPrompt(i));
-                if (url) { xmasResults[i] = url; renderCard(card, i); } else { card.remove(); }
+                if (url) { xmasResults[i] = url; renderCard(card, i); } else { failedCard(card, i); }
             }));
 
             const ok = xmasResults.filter(Boolean).length;
@@ -23145,9 +23182,7 @@ Photorealistic, no watermark, no logo. Do not add text unless the instruction as
                 alert(window.__genFailText());
                 return;
             }
-            resultsCount.textContent = ok;
-            resultsHeader.classList.remove('hidden');
-            downloadAllBtn.classList.remove('hidden');
+            updateSummary();
         }
 
         generateBtn.addEventListener('click', async () => {

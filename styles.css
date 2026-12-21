@@ -4180,6 +4180,17 @@
         }
         #content-natal-tahunbaru .result-card img { width: 100%; height: auto; object-fit: contain; display: block; }
         #content-natal-tahunbaru .result-card-loading { min-height: 220px; display: flex; align-items: center; justify-content: center; }
+        #content-natal-tahunbaru .result-card-failed {
+            min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 0.75rem; padding: 2.5rem 1.25rem 1.25rem; text-align: center; border-style: dashed; border-color: #fca5a5;
+        }
+        #content-natal-tahunbaru .xmas-fail-icon { font-size: 1.75rem; color: #ef4444; }
+        #content-natal-tahunbaru .xmas-fail-text { font-size: 0.875rem; line-height: 1.4; color: #7f1d1d; margin: 0; }
+        #content-natal-tahunbaru .xmas-fail-retry {
+            min-height: 44px; padding: 0 1.25rem; border-radius: 9999px; border: none; background: #22c55e; color: #ffffff;
+            font-size: 0.875rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;
+        }
+        #content-natal-tahunbaru .xmas-fail-retry * { pointer-events: none; }
         #content-natal-tahunbaru .result-card-actions {
             display: flex; justify-content: center; gap: 0.75rem; padding: 0.75rem;
         }
@@ -11320,6 +11331,8 @@
         html.dark #content-natal-tahunbaru .xmas-group-title { color: #fca5a5 !important; }
         html.dark #content-natal-tahunbaru .xmas-mode-btn:not(.selected) { background: #1e293b !important; color: #fecaca !important; border-color: #475569 !important; }
         html.dark #content-natal-tahunbaru .result-card, html.dark #content-natal-tahunbaru .xmas-panel { background: #1e293b !important; border-color: #334155 !important; }
+        html.dark #content-natal-tahunbaru .result-card-failed { border-color: #7f1d1d !important; }
+        html.dark #content-natal-tahunbaru .xmas-fail-text { color: #fecaca !important; }
         /* ===== END DARK MODE ===== */
 
         /* ===== TARGET SENTUH 44px (MOBILE) =====
