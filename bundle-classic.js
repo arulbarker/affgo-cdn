@@ -777,6 +777,9 @@
                 'login.no-access-cta': '\uD83D\uDED2 Belum punya akses? Beli di sini \u2192',
                 'login.inapp-hint': '\u26A0\uFE0F Kamu membuka dari aplikasi TikTok/Instagram/Facebook/WhatsApp. Kalau gagal masuk, ketuk menu \u22EE lalu pilih "Buka di Chrome/Safari".',
                 // Modal Update Terbaru — keys badge + body untuk versi current.
+                'modal.fix-v99-badge': 'Update v99',
+                'modal.fix-v99-title-login-stabil': 'Login Lebih Stabil Saat Ramai',
+                'modal.fix-v99-body-login-stabil': 'Aplikasi kini lebih hemat saat memeriksa akunmu di latar belakang, terutama saat tab tidak sedang dibuka. Server login jadi lebih ringan, sehingga login tetap lancar walaupun banyak pengguna sedang aktif.',
                 'modal.fix-v98-badge': 'Update v98',
                 'modal.fix-v98-title-xmas-retry': 'Foto Natal: Foto Gagal Kini Bisa Dicoba Lagi',
                 'modal.fix-v98-body-xmas-retry': 'Kalau ada foto yang gagal dibuat, kartunya tidak lagi hilang diam-diam. Kartu itu kini menjelaskan penyebabnya dan punya tombol Coba Lagi, jadi kamu tetap dapat jumlah foto yang kamu pilih tanpa mengulang semuanya.',
@@ -1041,7 +1044,7 @@
                 'modal.fix-v31-body-ruangsaku': 'Tab Ruang Saku sekarang punya halaman penjelasan singkat fitur Rindu (AI keuangan) + tombol langsung ke RuangSaku.com. Lebih nyaman dipakai di HP — tinggal klik dan terbuka di tab browser.',
                 'modal.fix-v31-title-telegram': 'Tombol Telegram di Pojok Layar',
                 'modal.fix-v31-body-telegram': 'Tombol bundar Telegram sekarang ada di pojok kanan bawah aplikasi. Sekali klik langsung join grup Telegram Affiliate Go — tempat update fitur, tips, dan tanya jawab dengan komunitas.',
-                'modal.title-v27': '\u26a1 Update Terbaru \u2014 Versi 98',
+                'modal.title-v27': '\u26a1 Update Terbaru \u2014 Versi 99',
                 'ui.logout': 'Logout',
                 'main.welcome-title': 'Selamat Datang',
                 'main.welcome-subtitle': 'Semua kebutuhan kreasi foto AI Anda dalam satu tempat.',
@@ -3876,6 +3879,9 @@
                 'login.no-access-cta': '\uD83D\uDED2 No access yet? Buy here \u2192',
                 'login.inapp-hint': '\u26A0\uFE0F You opened this inside TikTok/Instagram/Facebook/WhatsApp. If login fails, tap the \u22EE menu and choose "Open in Chrome/Safari".',
                 // Modal Update Terbaru — keys badge + body untuk versi current.
+                'modal.fix-v99-badge': 'Update v99',
+                'modal.fix-v99-title-login-stabil': 'More Stable Login During Busy Hours',
+                'modal.fix-v99-body-login-stabil': 'The app now checks your account in the background more efficiently, especially when the tab is not open. The login server stays lighter, so login keeps working smoothly even when many users are active.',
                 'modal.fix-v98-badge': 'Update v98',
                 'modal.fix-v98-title-xmas-retry': 'Christmas Photo: Failed Photos Can Now Be Retried',
                 'modal.fix-v98-body-xmas-retry': 'If a photo fails to generate, its card no longer disappears silently. The card now explains why and has a Try Again button, so you still get the number of photos you chose without redoing them all.',
@@ -4140,7 +4146,7 @@
                 'modal.fix-v31-body-ruangsaku': 'Ruang Saku tab now has a brief intro page for Rindu (AI finance buddy) + direct button to RuangSaku.com. Smoother mobile experience — one click and it opens in a browser tab.',
                 'modal.fix-v31-title-telegram': 'Telegram Button at Screen Corner',
                 'modal.fix-v31-body-telegram': 'Round Telegram button is now at the bottom-right corner of the app. One click jumps directly to the Affiliate Go Telegram group — for feature updates, tips, and Q&A with the community.',
-                'modal.title-v27': '\u26a1 Latest Update \u2014 Version 98',
+                'modal.title-v27': '\u26a1 Latest Update \u2014 Version 99',
                 'ui.logout': 'Logout',
                 'main.welcome-title': 'Welcome',
                 'main.welcome-subtitle': 'All your AI photo creation needs in one place.',
@@ -6947,6 +6953,8 @@
                 'sk.pt-skirt': 'Skirt',
                 'sk.pt-hat': 'Topi/Songkok',
                 'sk.pt-kids': 'Pakaian Kanak-kanak',
+                'modal.fix-v99-title-login-stabil': 'Log Masuk Lebih Stabil Ketika Sibuk',
+                'modal.fix-v99-body-login-stabil': 'Aplikasi kini lebih jimat ketika menyemak akaun anda di latar belakang, terutamanya ketika tab tidak dibuka. Pelayan log masuk jadi lebih ringan, jadi log masuk tetap lancar walaupun ramai pengguna sedang aktif.',
                 'modal.fix-v98-title-xmas-retry': 'Foto Krismas: Foto Gagal Kini Boleh Dicuba Lagi',
                 'modal.fix-v98-body-xmas-retry': 'Jika ada foto yang gagal dijana, kadnya tidak lagi hilang begitu sahaja. Kad itu kini menerangkan puncanya dan ada butang Cuba Lagi, jadi anda tetap dapat jumlah foto yang dipilih tanpa mengulang semuanya.',
                 'modal.fix-v97-title-xmas': 'Foto Krismas: Tema Berbeza Setiap Foto + Butang Sunting',
@@ -9944,11 +9952,10 @@ Brand: "${brand}"${slogan ? `, tagline "${slogan}"` : ''}.`;
             userBadge.classList.add('active');
             document.getElementById('userNameDisplay').innerText = nama;
 
-            // Start session monitoring (check every 60 seconds).
-            // JANGAN turunkan ke 10s lagi — polling agresif x jumlah user bikin
-            // 30 simultaneous executions GAS penuh → login user lain gagal
-            // ("Gagal koneksi ke server", insiden 2026-08-05).
-            setInterval(jagaSesi, 60000);
+            // Pantau sesi tiap 5 menit, hanya saat tab terlihat. JANGAN dirapatkan:
+            // polling 60s menghabiskan kuota harian Worker → semua user gagal login
+            // (error 1027 "Load failed", insiden 2026-12-22).
+            mulaiJagaSesi();
 
             // Tampilkan popup Bebas Iklan setelah delay (sekali per device, lihat
             // showAdFreePromoIfEligible untuk guard logic). Delay 1.5s supaya user
@@ -9973,7 +9980,7 @@ Brand: "${brand}"${slogan ? `, tagline "${slogan}"` : ''}.`;
                         alert("⚠️ SESI BERAKHIR!\n\nAkun Anda sedang digunakan di perangkat lain.\nAnda akan dikembalikan ke halaman login.");
                         logout();
                     } else if (data.status === "VALID") {
-                        // Refresh status Bebas Iklan tiap 60 detik (mengikuti polling sesi)
+                        // Refresh status Bebas Iklan (mengikuti polling sesi & saat tab kembali)
                         const wasAdFree = window.isAdFree;
                         window.isAdFree = !!data.ad_free;
                         if (wasAdFree !== window.isAdFree && typeof updateAdFreeBadge === "function") {
@@ -9988,6 +9995,21 @@ Brand: "${brand}"${slogan ? `, tagline "${slogan}"` : ''}.`;
                     // Skip jika error koneksi (agar tidak ganggu user)
                     console.log("Session check skipped due to connection issue");
                 });
+        }
+
+        const JAGA_SESI_INTERVAL_MS = 300000;
+        const JAGA_SESI_JEDA_MIN_MS = 60000;
+        function mulaiJagaSesi() {
+            if (window.__jagaSesiTimer) return;
+            window.__jagaSesiLast = Date.now();
+            const cekKalauTerlihat = function(paksa) {
+                if (document.visibilityState !== 'visible') return;
+                if (!paksa && Date.now() - window.__jagaSesiLast < JAGA_SESI_JEDA_MIN_MS) return;
+                window.__jagaSesiLast = Date.now();
+                jagaSesi();
+            };
+            window.__jagaSesiTimer = setInterval(function() { cekKalauTerlihat(true); }, JAGA_SESI_INTERVAL_MS);
+            document.addEventListener('visibilitychange', function() { cekKalauTerlihat(false); });
         }
 
         // Fungsi 4: Auto Login (saat page load/refresh)

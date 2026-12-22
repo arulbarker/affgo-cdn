@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '98';
+        const UPDATE_VERSION = '99';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '99',
+                dateId: 'Desember 2026',
+                dateEn: 'December 2026',
+                badgeKey: 'modal.fix-v99-badge',
+                badgeText: 'Update v99',
+                gradient: 'linear-gradient(135deg,#0ea5e9,#2563eb)',
+                borderColor: '#2563eb',
+                icon: 'fa-plug-circle-check',
+                iconColor: '#38bdf8',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v99-title-login-stabil',
+                        titleText: 'Login Lebih Stabil Saat Ramai',
+                        bodyKey: 'modal.fix-v99-body-login-stabil',
+                        bodyText: 'Aplikasi kini lebih hemat saat memeriksa akunmu di latar belakang, terutama saat tab tidak sedang dibuka. Server login jadi lebih ringan, sehingga login tetap lancar walaupun banyak pengguna sedang aktif.'
+                    }
+                ]
+            },
             {
                 version: '98',
                 dateId: 'Desember 2026',
