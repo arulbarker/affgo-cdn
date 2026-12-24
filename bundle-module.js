@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '99';
+        const UPDATE_VERSION = '100';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '100',
+                dateId: 'Desember 2026',
+                dateEn: 'December 2026',
+                badgeKey: 'modal.fix-v100-badge',
+                badgeText: 'Update v100',
+                gradient: 'linear-gradient(135deg,#7c3aed,#db2777)',
+                borderColor: '#7c3aed',
+                icon: 'fa-microphone-lines',
+                iconColor: '#a78bfa',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v100-title-vo-fix',
+                        titleText: 'Voice Over Kembali Normal',
+                        bodyKey: 'modal.fix-v100-body-vo-fix',
+                        bodyText: 'Voice Over dan pratinjau suara kembali bisa membuat audio. Slider Volume kini langsung mengatur keras-lirihnya hasil, sedangkan slider Nada menjadi arahan agar suara terdengar lebih tinggi atau lebih rendah.'
+                    }
+                ]
+            },
             {
                 version: '99',
                 dateId: 'Desember 2026',
@@ -13286,9 +13305,10 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                         'Google\'s server is busy right now. Wait a moment and try again.',
                         'Pelayan Google sedang sibuk. Tunggu sebentar kemudian cuba lagi.');
                 }
-                return window.tr3('Audio gagal dibuat. Coba lagi; kalau tetap gagal, pendekkan teks atau ganti suaranya.',
-                    'The audio could not be created. Try again; if it keeps failing, shorten the text or pick another voice.',
-                    'Audio gagal dijana. Cuba lagi; jika masih gagal, pendekkan teks atau tukar suaranya.');
+                const kode = status ? ' (' + status + ')' : '';
+                return window.tr3('Audio gagal dibuat' + kode + '. Coba lagi; kalau tetap gagal, pendekkan teks atau ganti suaranya.',
+                    'The audio could not be created' + kode + '. Try again; if it keeps failing, shorten the text or pick another voice.',
+                    'Audio gagal dijana' + kode + '. Cuba lagi; jika masih gagal, pendekkan teks atau tukar suaranya.');
             }
 
             // Text Templates
@@ -13353,9 +13373,10 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                     previewBtn.innerHTML = `<div class="preview-loader"></div>`;
                     previewBtn.disabled = true;
                     try {
-                        const pitch = parseFloat(pitchSlider.value);
-                        const volume = parseFloat(volumeSlider.value);
-                        const blob = await generateSpeech(previewText, voice.id, pitch, volume);
+                        const pitch = parseFloat(pitchSlider.value) || 0;
+                        const volume = parseFloat(volumeSlider.value) || 0;
+                        const nada = pitchInstruction(pitch);
+                        const blob = await generateSpeech(nada ? `${nada}: ${previewText}` : previewText, voice.id, volume);
                         if (stopped) return;
                         audio = new Audio(URL.createObjectURL(blob));
                         audio.onended = stop;
@@ -13581,17 +13602,30 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                 const wavBytes = new Uint8Array(buffer); wavBytes.set(new Uint8Array(pcmData), 44);
                 return new Blob([wavBytes], { type: 'audio/wav' });
             }
-            async function generateSpeech(text, voiceId, pitch, volume, retries = 3, delay = 1000) {
+            function applyVolumeDb(pcmBuffer, db) {
+                if (!db) return pcmBuffer;
+                const gain = Math.pow(10, db / 20);
+                const samples = new Int16Array(pcmBuffer.slice(0, pcmBuffer.byteLength - (pcmBuffer.byteLength % 2)));
+                for (let i = 0; i < samples.length; i++) {
+                    samples[i] = Math.max(-32768, Math.min(32767, Math.round(samples[i] * gain)));
+                }
+                return samples.buffer;
+            }
+            function pitchInstruction(pitch) {
+                const p = Math.abs(pitch);
+                if (!(p >= 2)) return '';
+                const level = p >= 14 ? 'a much' : (p >= 8 ? 'a noticeably' : 'a slightly');
+                return `speak in ${level} ${pitch > 0 ? 'higher' : 'lower'} pitch than usual`;
+            }
+            // Gemini TTS menolak field Cloud TTS (pitch/volumeGainDb) dengan 400 — jangan dikirim lagi.
+            async function generateSpeech(text, voiceId, volumeDb, retries = 3, delay = 1000) {
                 const apiKey = "";
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
                 const payload = {
-                    model: "gemini-2.5-flash-preview-tts",
                     contents: [{ parts: [{ text: text }] }],
                     generationConfig: {
                         responseModalities: ["AUDIO"],
                         speechConfig: {
-                            pitch: pitch,
-                            volumeGainDb: volume,
                             voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceId } }
                         }
                     },
@@ -13599,7 +13633,7 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                 try {
                     const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                     if (!response.ok) {
-                        if (response.status === 429 && retries > 0) { await new Promise(r => setTimeout(r, delay)); return generateSpeech(text, voiceId, pitch, volume, retries - 1, delay * 2); }
+                        if (response.status === 429 && retries > 0) { await new Promise(r => setTimeout(r, delay)); return generateSpeech(text, voiceId, volumeDb, retries - 1, delay * 2); }
                         const errorBody = await response.json().catch(() => null);
                         const apiError = new Error(`API Error: ${response.status} - ${errorBody?.error?.message || ''}`);
                         apiError.status = response.status;
@@ -13610,7 +13644,7 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                     if (part?.inlineData?.data) {
                         const sampleRate = parseInt((part.inlineData.mimeType || '').match(/rate=(\d+)/)?.[1], 10) || 24000;
                         const pcmData = base64ToArrayBuffer(part.inlineData.data);
-                        return pcmToWav(pcmData, sampleRate);
+                        return pcmToWav(applyVolumeDb(pcmData, volumeDb), sampleRate);
                     } else { throw new Error("Tidak ada data audio yang diterima."); }
                 } catch (error) { console.error("API call failed:", error); throw error; }
             }
@@ -13627,18 +13661,16 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                     return;
                 }
 
-                let finalText = mainText;
-                if (styleText) {
-                    finalText = `${styleText}: ${mainText}`;
-                }
+                const pitch = parseFloat(pitchSlider.value) || 0;
+                const volume = parseFloat(volumeSlider.value) || 0;
+                const gaya = [styleText, pitchInstruction(pitch)].filter(Boolean).join(', ');
+                const finalText = gaya ? `${gaya}: ${mainText}` : mainText;
 
                 setLoadingState(true);
 
                 try {
-                    const pitch = parseFloat(pitchSlider.value);
-                    const volume = parseFloat(volumeSlider.value);
                     const voiceId = selectedVoiceId;
-                    const blob = await generateSpeech(finalText, voiceId, pitch, volume);
+                    const blob = await generateSpeech(finalText, voiceId, volume);
 
                     const previous = currentAudio;
                     setCurrentAudio({
